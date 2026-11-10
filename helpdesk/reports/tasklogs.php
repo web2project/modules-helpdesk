@@ -211,15 +211,15 @@ if ($do_report) {
 ?>
 	<tr>
 		<td><?php echo $date->format( $df );?></td>
-		<td><?php echo $log['creator'];?></td>
+		<td><?php echo hd_e($log['creator']);?></td>
 		<td align="center"><a href="index.php?m=helpdesk&a=view&item_id=<?php echo $log['item_id'];?>"><?php echo $log['item_id'];?></a></td>
 		<td>
-			<a href="index.php?m=helpdesk&a=view&tab=1&item_id=<?php echo $log['task_log_help_desk_id'];?>&task_log_id=<?php echo $log['task_log_id'];?>"><?php echo $log['task_log_name'];?></a>
+			<a href="index.php?m=helpdesk&a=view&tab=1&item_id=<?php echo $log['task_log_help_desk_id'];?>&task_log_id=<?php echo $log['task_log_id'];?>"><?php echo hd_e($log['task_log_name']);?></a>
 		</td>
 		<td><?php
 // dylan_cuthbert: auto-transation system in-progress, leave these lines for time-being
             $transbrk = "\n[translation]\n";
-			$descrip = str_replace( "\n", "<br />", $log['task_log_description'] );
+			$descrip = str_replace( "\n", "<br />", hd_e($log['task_log_description']) );
 			$tranpos = strpos( $descrip, str_replace( "\n", "<br />", $transbrk ) );
 			if ( $tranpos === false) echo $descrip;
 			else
@@ -227,7 +227,7 @@ if ($do_report) {
 				$descrip = substr( $descrip, 0, $tranpos );
 				$tranpos = strpos( $log['task_log_description'], $transbrk );
 				$transla = substr( $log['task_log_description'], $tranpos + strlen( $transbrk ) );
-				$transla = trim( str_replace( "'", '"', $transla ) );
+				$transla = hd_e(trim($transla));
 				echo $descrip."<div style='font-weight: bold; text-align: right'><a title='$transla' class='hilite'>[".$AppUI->_("translation")."]</a></div>";
 			}
 // dylan_cuthbert; auto-translation end

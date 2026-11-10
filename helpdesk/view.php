@@ -158,20 +158,20 @@ if (!$hditem) {
 
       <tr>
         <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Title')?>:</td>
-        <td class="hilite" width="100%"><?php echo $HELPDESK_CONFIG['new_hd_item_title_prefix'] . ' ' . $hditem["item_title"]?></td>
+        <td class="hilite" width="100%"><?php echo $HELPDESK_CONFIG['new_hd_item_title_prefix'] . ' ' . hd_e($hditem["item_title"])?></td>
       </tr>
 
       <tr>
         <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Requestor')?>:</td>
         <td class="hilite" width="100%"><?php
           print $hditem["item_requestor_email"] ?
-            "<a href=\"mailto:".$hditem["item_requestor_email"]."\">".$hditem['item_requestor']."</a>" :
-            $hditem['item_requestor'];?></td>
+            "<a href=\"mailto:" . hd_e($hditem["item_requestor_email"]) . "\">" . hd_e($hditem['item_requestor']) . "</a>" :
+            hd_e($hditem['item_requestor']);?></td>
       </tr>
 
       <tr>
         <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Requestor Phone')?>:</td>
-        <td class="hilite" width="100%"><?php echo $hditem["item_requestor_phone"]?></td>
+        <td class="hilite" width="100%"><?php echo hd_e($hditem["item_requestor_phone"])?></td>
       </tr>
 
       <tr>
@@ -184,12 +184,12 @@ if (!$hditem) {
 
       <tr>
         <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Company')?>:</td>
-        <td class="hilite" width="100%"><?php echo $hditem["company_name"]?></td>
+        <td class="hilite" width="100%"><?php echo hd_e($hditem["company_name"])?></td>
       </tr>
 
       <tr>
         <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Project')?>:</td>
-        <td class="hilite" width="100%" style="background-color: #<?php echo $hditem['project_color_identifier']?>;"><a href="./index.php?m=projects&a=view&project_id=<?php echo $hditem["project_id"]?>"; style="color: <?php echo  bestColor( $hditem['project_color_identifier'] ) ?>;"><?php echo $hditem["project_name"]?></a></td>
+        <td class="hilite" width="100%" style="background-color: #<?php echo hd_e($hditem['project_color_identifier'])?>;"><a href="./index.php?m=projects&a=view&project_id=<?php echo $hditem["project_id"]?>"; style="color: <?php echo  bestColor( $hditem['project_color_identifier'] ) ?>;"><?php echo hd_e($hditem["project_name"])?></a></td>
       </tr>
     </table>
     </td><td valign="top">
@@ -266,11 +266,11 @@ if (!$hditem) {
         <td><strong><?php echo $AppUI->_('Summary')?></strong></td>
         <td><strong><?php echo $AppUI->_('Watchers')?></strong></td>
       <tr>
-        <td class="hilite" width="50%"><?php echo str_replace( chr(10), "<br />", linkLinks($hditem["item_summary"]))?>&nbsp;</td>
+        <td class="hilite" width="50%"><?php echo str_replace( chr(10), "<br />", linkLinks(hd_e($hditem["item_summary"])))?>&nbsp;</td>
         <td class="hilite" width="50%"><?php
         $delimiter = "";
         foreach ($watchers as $watcher) {
-            echo "$delimiter <a href=\"mailto: {$watcher['contact_email']}\">".$watcher['name']."</a>";
+            echo "$delimiter <a href=\"mailto: " . hd_e($watcher['contact_email']) . "\">".hd_e($watcher['name'])."</a>";
             $delimiter = ",";
         }
         ?>&nbsp;</td>

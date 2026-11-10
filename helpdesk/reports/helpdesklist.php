@@ -208,10 +208,10 @@ if ($do_report) {
   		$str =  "<tr valign=\"top\">";
   		$str .= "<td align=\"right\">".$Tasks['item_id']."</td>";
   		$str .= "<td>".$log_date->format( $df )."</td>";
-  		$str .= "<td>".$Tasks['requested_by']."</td>";
-  		$str .= "<td>".$Tasks['item_title']."</td>";
-  		$str .= "<td>".$Tasks['item_summary']."</td>";
-  		$str .= "<td>".$Tasks['assigned_to']."</td>";
+  		$str .= "<td>".hd_e($Tasks['requested_by'])."</td>";
+  		$str .= "<td>".hd_e($Tasks['item_title'])."</td>";
+  		$str .= "<td>" . hd_e($Tasks['item_summary']) . "</td>";
+  		$str .= "<td>".hd_e($Tasks['assigned_to'])."</td>";
   		$str .= "<td>".$Log_Status['item_status_desc']."</td>";
   		$str .= "<td>".$Log_Priority['item_priority_desc']."</td>";
   		$str .= "</tr>";
@@ -234,9 +234,9 @@ if ($do_report) {
     		$str =  "<tr valign=\"top\">";
   	  	$str .= "<td align=\"right\">".$Tasks['item_id']."/".$Row_Count."</td>";
   		  $str .= "<td>".$log_date->format( $df )."</td>";
-    		$str .= "<td>".$Task_Log['created_by']."</td>";
+    		$str .= "<td>".hd_e($Task_Log['created_by'])."</td>";
   	  	$str .= "<td>"."</td>";
-  		  $str .= "<td>".$Task_Log['task_log_description']."</td>";
+  		  $str .= "<td>" . hd_e($Task_Log['task_log_description']) . "</td>";
     		$str .= "<td>"."</td>";
   	  	$str .= "<td>"."</td>";
     		$str .= "<td>"."</td>";

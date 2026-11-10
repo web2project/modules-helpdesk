@@ -105,7 +105,7 @@ if (is_array($status_log)) {
     ?>
     <tr>
       <td class="hilite" nowrap="nowrap" width="1%"><?php echo $time?></td>
-      <td class="hilite" nowrap="nowrap" width="1%"><?php echo ($log['email']?"<a href=\"mailto: {$log['email']}\">{$log['modified_by']}</a>":$log['modified_by'])?></td>
+      <td class="hilite" nowrap="nowrap" width="1%"><?php echo ($log['email'] ? '<a href="mailto:' . hd_e($log['email']) . '">' . hd_e($log['modified_by']) . '</a>' : hd_e($log['modified_by'])); ?></td>
       <td class="hilite" width="98%"><?php
         if ($log['status_code']==0 || $log['status_code']==18) {
           // Created or Deleted
@@ -127,7 +127,7 @@ if (is_array($status_log)) {
               . "</span>";
         } else {
           // Everything else
-          print $AppUI->_($isa[$log['status_code']])." ".$log['status_comment'];
+          print $AppUI->_($isa[$log['status_code']])." ".hd_e($log['status_comment']);
         }
       ?></td>
     </tr>

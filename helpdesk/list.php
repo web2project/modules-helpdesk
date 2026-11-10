@@ -70,7 +70,7 @@ if ($HELPDESK_CONFIG['search_criteria_search']) {
     $selectors[] = "<td align=\"right\"><label for=\"search\">"
                . $AppUI->_('Search')
                . ":</label></td><td nowrap=\"nowrap\">"
-               . "<input type=\"text\" name=\"search\" id=\"search\" class=\"text\" value=\"".$search."\" size=\"12\">"
+               . "<input type=\"text\" name=\"search\" id=\"search\" class=\"text\" value=\"" . hd_e($search) . "\" size=\"12\">"
                . "<input type=\"submit\" value=\""
                . $AppUI->_('Search')
                . "\" class=\"button\" /></td>";
@@ -528,20 +528,20 @@ foreach ($rows as $row) {
 
   $s .= $CR . "<td nowrap align=\"center\">";
   if ($row['item_requestor_email']) {
-    $s .= $CR . "<a href=\"mailto:".$row['item_requestor_email']."\">"
-              . $row['item_requestor']
+    $s .= $CR . "<a href=\"mailto:".hd_e($row['item_requestor_email'])."\">"
+              . hd_e($row['item_requestor'])
               . "</a>";
   } else {
-    $s .= $CR . $row['item_requestor'];
+    $s .= $CR . hd_e($row['item_requestor']);
   }
   $s .= $CR . "</td>";
 
   $s .= $CR . '<td width="20%"><a href="?m=helpdesk&a=view&item_id=' . $row['item_id'] . '">'
-            . $HELPDESK_CONFIG['new_hd_item_title_prefix'] . ' ' . $row['item_title']
+            . $HELPDESK_CONFIG['new_hd_item_title_prefix'] . ' ' . hd_e($row['item_title'])
             . '</a></td>';
 
   $s .= $CR . '<td width="80%">'
-            . substr($row['item_summary'],0,max(strpos($row['item_summary']."\n","\n"),70))
+            . hd_e(substr($row['item_summary'],0,max(strpos($row['item_summary']."\n","\n"),70)))
             . ' </td>';
 
     $s .= $CR . "<td nowrap align=\"center\">";
@@ -553,10 +553,10 @@ foreach ($rows as $row) {
         $contactMethods = $contact->getContactMethods(array('email_primary'));
         $assigned_email = $contactMethods['email_primary'];
         $s .= $CR . "<a href=\"mailto:".$assigned_email."\">"
-              . $row['assigned_fullname']
+              . hd_e($row['assigned_fullname'])
               . "</a>";
   } else {
-    $s .= $CR . $row['assigned_fullname'];
+    $s .= $CR . hd_e($row['assigned_fullname']);
   }
   $s .= $CR . "</td>";
   $s .= $CR . '<td align="center" nowrap>' . $AppUI->_($ist[@$row['item_status']]) . '</td>';
@@ -588,12 +588,12 @@ foreach ($rows as $row) {
 
   if ($row['project_id']) {
     $s .= $CR . '<td align="center" style="background-color: #'
-        . $row['project_color_identifier']
+        . hd_e($row['project_color_identifier'])
         . ';" nowrap><a href="./index.php?m=projects&a=view&project_id='
         . $row['project_id'].'" style="color: '
         . bestColor( @$row['project_color_identifier'] )
         . ';">'
-        . $row['project_name']
+        . hd_e($row['project_name'])
         .'</a></td>';
   } else {
     $s .= $CR . '<td align="center">-</td>';

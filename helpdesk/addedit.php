@@ -113,7 +113,8 @@ $q->addJoin('users','u','c.contact_id=u.user_contact');
 
 $list = $q->loadList();
 foreach ($list as $row) {
-  $contacts[] = "[{$row['contact_id']},{$row['user_id']},'" . addslashes($row['full_name']) . "', '" . addslashes($row['contact_email']) . "','" . addslashes($row['contact_phone']) . "']";
+  $contacts[] = json_encode(array((int) $row['contact_id'], $row['user_id'] ? (int) $row['user_id'] : null,
+    $row['full_name'], $row['contact_email'], $row['contact_phone']), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 }
 $users = getAllowedUsers($compId,1);
 
@@ -400,7 +401,7 @@ function setDate(frm_name, f_date)
       <td align="right"><font color="red"><label for="it">* <?php echo $AppUI->_('Title'); ?>:</label></font></td>
       <td valign="top"><input type="text" class="text" id="it" name="item_title"
       <?php if ($item_id): ?>
-            value="<?php echo @$hditem["item_title"]; ?>" maxlength="64"
+            value="<?php echo hd_e(@$hditem["item_title"]); ?>" maxlength="64"
       <?php else: ?>
             value="<?php printf($itemtitleprefix ,$new_item_id); ?>" maxlength="64"
       <?php endif; ?> /></td>
@@ -410,7 +411,7 @@ function setDate(frm_name, f_date)
       <td align="right" nowrap="nowrap"><font color="red"><label for="ir">* <?php echo $AppUI->_('Requestor'); ?>:</label></font></td>
       <td valign="top" nowrap="nowrap">
         <input type="text" class="text" id="ir" name="item_requestor"
-        value="<?php echo @$hditem["item_requestor"]; ?>" maxlength="64"
+        value="<?php echo hd_e(@$hditem["item_requestor"]); ?>" maxlength="64"
         onChange="if (this.value!=oldRequestor) {
                     document.frmHelpDeskItem.item_requestor_id.value = 0;
                     oldRequestor = this.value;
@@ -425,7 +426,7 @@ function setDate(frm_name, f_date)
       <td align="right" nowrap="nowrap"><label for="ire">&dagger; <?php echo $AppUI->_('Requestor E-mail'); ?>:</label></td>
       <td valign="top"><input type="text" class="text" id="ire"
                               name="item_requestor_email"
-                              value="<?php echo @$hditem["item_requestor_email"]; ?>"
+                              value="<?php echo hd_e(@$hditem["item_requestor_email"]); ?>"
                               maxlength="64" /></td>
     </tr>
 
@@ -433,7 +434,7 @@ function setDate(frm_name, f_date)
       <td align="right" nowrap="nowrap"><label for="irp">&dagger; <?php echo $AppUI->_('Requestor Phone'); ?>:</label></td>
       <td valign="top"><input type="text" class="text" id="irp"
                               name="item_requestor_phone"
-                              value="<?php echo @$hditem["item_requestor_phone"]; ?>"
+                              value="<?php echo hd_e(@$hditem["item_requestor_phone"]); ?>"
                               maxlength="30" /></td>
     </tr>
 
@@ -578,7 +579,7 @@ function setDate(frm_name, f_date)
 <tr>
   <td valign="top">
     <textarea id="summary" cols="75" rows="12" class="textarea"
-              name="item_summary"><?php echo @$hditem["item_summary"]; ?></textarea>
+              name="item_summary"><?php echo hd_e(@$hditem["item_summary"]); ?></textarea>
   </td>
   <td>&nbsp;&nbsp;</td>
       <td>

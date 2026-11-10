@@ -65,38 +65,38 @@ foreach ($rows as $row) {
 
     $s .= $CR . "<td nowrap align=\"center\">";
     if ($row['item_requestor_email']) {
-        $s .= $CR . "<a href=\"mailto:".$row['item_requestor_email']."\">"
-              . $row['item_requestor']
+        $s .= $CR . "<a href=\"mailto:".hd_e($row['item_requestor_email'])."\">"
+              . hd_e($row['item_requestor'])
               . "</a>";
     } else {
-        $s .= $CR . $row['item_requestor'];
+        $s .= $CR . hd_e($row['item_requestor']);
     }
     $s .= $CR . "</td>";
 
     $s .= $CR . '<td width="20%"><a href="?m=helpdesk&a=view&item_id='
             . $row['item_id']
             . '">'
-                . $HELPDESK_CONFIG['new_hd_item_title_prefix'] . ' ' .$row['item_title']
+                . $HELPDESK_CONFIG['new_hd_item_title_prefix'] . ' ' .hd_e($row['item_title'])
             . '</a></td>';
   $s .= $CR . '<td width="80%">'
-            . substr($row['item_summary'],0,max(strpos($row['item_summary']."\n","\n"),100))
+            . hd_e(substr($row['item_summary'],0,max(strpos($row['item_summary']."\n","\n"),100)))
             . ' </td>';
   $s .= $CR . "<td nowrap align=\"center\">";
     if ($row['assigned_email']) {
-        $s .= $CR . "<a href=\"mailto:".$row['assigned_email']."\">"
-              . $row['assigned_fullname']
+        $s .= $CR . "<a href=\"mailto:".hd_e($row['assigned_email'])."\">"
+              . hd_e($row['assigned_fullname'])
               . "</a>";
     } else {
-        $s .= $CR . $row['assigned_fullname'];
+        $s .= $CR . hd_e($row['assigned_fullname']);
     }
     $s .= $CR . "</td>";
     $s .= $CR . '<td align="center" nowrap>' . $ist[@$row['item_status']] . '</td>';
     $s .= $CR . '<td align="center" nowrap>' . $ipr[@$row['item_priority']] . '</td>';
     if ($row['project_id']) {
         $s .= $CR . '<td align="center" style="background-color: #'
-            . $row['project_color_identifier']
+            . hd_e($row['project_color_identifier'])
             . ';" nowrap><a href="./index.php?m=projects&a=view&project_id='
-            . $row['project_id'].'">'.$row['project_name'].'</a></td>';
+            . $row['project_id'].'">'.hd_e($row['project_name']).'</a></td>';
     } else {
         $s .= $CR . '<td align="center">-</td>';
     }

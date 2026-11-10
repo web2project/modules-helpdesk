@@ -143,7 +143,7 @@ function setDate(frm_name, f_date)
     <input type="hidden" name="task_log_id" value="<?php echo $log->task_log_id; ?>" />
     <input type="hidden" name="task_log_help_desk_id" value="<?php echo $item_id; ?>" />
     <input type="hidden" name="task_log_creator" value="<?php echo $AppUI->user_id; ?>" />
-    <input type="hidden" name="task_log_name" value="Update :<?php echo $log->task_log_name; ?>" />
+    <input type="hidden" name="task_log_name" value="Update :<?php echo hd_e($log->task_log_name); ?>" />
 <tr>
     <td nowrap="nowrap">
         <?php echo $AppUI->_('Date'); ?><br />
@@ -154,7 +154,7 @@ function setDate(frm_name, f_date)
         </a>
     </td>
     <td><?php echo $AppUI->_('Summary'); ?>:<br />
-        <input type="text" class="text" name="task_log_name" value="<?php echo $log->task_log_name; ?>" maxlength="255" size="60" />
+        <input type="text" class="text" name="task_log_name" value="<?php echo hd_e($log->task_log_name); ?>" maxlength="255" size="60" />
     </td>
 </tr>
 <tr>
@@ -163,7 +163,7 @@ function setDate(frm_name, f_date)
   </td>
     <td rowspan="4">
     <?php echo $AppUI->_('Description'); ?>:<br />
-        <textarea name="task_log_description" class="textarea" cols="50" rows="7"><?php echo $log->task_log_description; ?></textarea>
+        <textarea name="task_log_description" class="textarea" cols="50" rows="7"><?php echo hd_e($log->task_log_description); ?></textarea>
     </td>
 </tr>
 <tr>

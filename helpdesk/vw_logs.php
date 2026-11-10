@@ -83,22 +83,22 @@ foreach ($logs as $row) {
     }
     $s .= "\n\t</td>";
     $s .= '<td nowrap="nowrap">'.($task_log_date ? $task_log_date->format( $format ) : '-').'</td>';
-    $s .= '<td width="30%">'.@$row["task_log_name"].'</td>';
-    $s .= '<td width="100">'.$row["user_username"].'</td>';
+    $s .= '<td width="30%">'.hd_e(@$row["task_log_name"]).'</td>';
+    $s .= '<td width="100">'.hd_e($row["user_username"]).'</td>';
     $s .= '<td width="100" align="right">'.sprintf( "%.2f", $row["task_log_hours"] ) . '</td>';
     $s .= '<td width="100">'.$task_log_costcodes[$row["task_log_costcode"]].'</td>';
     $s .= '<td>';
 
 // dylan_cuthbert: auto-transation system in-progress, leave these lines
     $transbrk = "\n[translation]\n";
-    $descrip = str_replace( "\n", "<br />", $row['task_log_description'] );
+    $descrip = str_replace( "\n", "<br />", hd_e($row['task_log_description']) );
     $tranpos = strpos( $descrip, str_replace( "\n", "<br />", $transbrk ) );
     if ( $tranpos === false) $s .= $descrip;
     else {
         $descrip = substr( $descrip, 0, $tranpos );
         $tranpos = strpos( $row['task_log_description'], $transbrk );
         $transla = substr( $row['task_log_description'], $tranpos + strlen( $transbrk ) );
-        $transla = trim( str_replace( "'", '"', $transla ) );
+        $transla = hd_e(trim($transla));
         $s .= $descrip."<div style='font-weight: bold; text-align: right'><a title='$transla' class='hilite'>[".$AppUI->_("translation")."]</a></div>";
     }
 // end auto-translation code

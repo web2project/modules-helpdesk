@@ -3,6 +3,14 @@ if (!defined('W2P_BASE_DIR')) {
     die('You should not access this file directly');
 }
 
+/**
+ * Escape a value for HTML output (element content or a quoted attribute).
+ */
+function hd_e($value)
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
 include_once w2PgetConfig('root_dir') . "/modules/helpdesk/config.php";
 
 function getAllowedUsers($companyid=0,$activeOnly=0)
@@ -584,14 +592,14 @@ function vw_idx_handler($type)
                 <td nowrap=\"nowrap\">
                     <?php
                     if ($row['item_requestor_email']) {
-                        print "<a href=\"mailto:".$row['item_requestor_email']."\">".$row['item_requestor']."</a>";
+                        print "<a href=\"mailto:".hd_e($row['item_requestor_email'])."\">".hd_e($row['item_requestor'])."</a>";
                     } else {
-                        print $row['item_requestor'];
+                        print hd_e($row['item_requestor']);
                     }
                     ?>
                 </td>
-                <td width="20%"><a href="?m=helpdesk&a=view&item_id=<?php echo $row['item_id']?>"><?php echo $HELPDESK_CONFIG['new_hd_item_title_prefix'] . ' ' .$row['item_title']?></a></td>
-                <td width="80%"><?php echo substr($row['item_summary'],0,max(strpos($row['item_summary']."\n","\n"),80)) . '</td>'; ?></td>
+                <td width="20%"><a href="?m=helpdesk&a=view&item_id=<?php echo $row['item_id']?>"><?php echo $HELPDESK_CONFIG['new_hd_item_title_prefix'] . ' ' .hd_e($row['item_title'])?></a></td>
+                <td width="80%"><?php echo hd_e(substr($row['item_summary'],0,max(strpos($row['item_summary']."\n","\n"),80))) . '</td>'; ?></td>
                 <td align="center" nowrap="nowrap">
                     <?php
                     if ($row['item_assigned_to']) {
@@ -601,18 +609,18 @@ function vw_idx_handler($type)
                         $contact->contact_id = $user->user_contact;
                         $contactMethods = $contact->getContactMethods(array('email_primary'));
                         $assigned_email = $contactMethods['email_primary'];
-                        print "<a href='mailto:{$assigned_email}'>{$row['assigned_fullname']}</a>";
+                        print "<a href='mailto:{$assigned_email}'>" . hd_e($row['assigned_fullname']) . "</a>";
                     } else {
-                        print $row['assigned_fullname'] ? $row['assigned_fullname'] : "-";
+                        print $row['assigned_fullname'] ? hd_e($row['assigned_fullname']) : "-";
                     }
                     ?>
                 </td>
                 <td align="center" nowrap><?php echo $AppUI->_($ist[@$row['item_status']]); ?></td>
                 <td align="center" nowrap><?php echo $AppUI->_($ipr[@$row['item_priority']]); ?></td>
                 <td align="center" nowrap><?php echo @$sd?></td>
-                <td align="center" style="background-color: #<?php echo $row['project_color_identifier']?>;" nowrap>
+                <td align="center" style="background-color: #<?php echo hd_e($row['project_color_identifier'])?>;" nowrap>
                     <?php if ($row['project_id']) { ?>
-                        <a href="./index.php?m=projects&a=view&project_id=<?php echo $row['project_id']?>" style="color: <?php echo  bestColor( $row['project_color_identifier'] ) ?>;"><?php echo $row['project_name']?></a>
+                        <a href="./index.php?m=projects&a=view&project_id=<?php echo $row['project_id']?>" style="color: <?php echo  bestColor( $row['project_color_identifier'] ) ?>;"><?php echo hd_e($row['project_name'])?></a>
                     <?php } else { ?>
                         -
                     <?php } ?>
