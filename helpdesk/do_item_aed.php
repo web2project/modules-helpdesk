@@ -218,15 +218,17 @@ if ($do_task_log) { // called from HD task log
                 // new item creation
                 $status_log_msg = $hditem->log_status(0,$AppUI->_('Ticket').' '.$AppUI->_('Created'),'',1);
                 //Lets create a log for the item creation:
-                $obj = new CHelpDesk();
-                $new_item_log = array('task_log_id' => 0,'task_log_help_desk_id' => $hditem->item_id, 'task_log_creator' => $AppUI->user_id, 'task_log_name' => 'Item Created: '.$_POST['item_title'], 'task_log_date' => $hditem->item_created, 'task_log_description' => $_POST['item_title'], 'task_log_hours' => $_POST['task_log_hours'], 'task_log_costcode' => $_POST['task_log_costcode']);
-                if (!$obj->bind( $new_item_log )) {
-                    $AppUI->setMsg( $obj->getError(), UI_MSG_ERROR );
-                    $AppUI->redirect();
-                }
-                if (($msg = $obj->store()) !== true) {
-                    $AppUI->setMsg( $msg, UI_MSG_ERROR );
-                    $AppUI->redirect();
+                $obj = new CHelpDesk_Log();
+                $new_item_log = array('task_log_id' => 0,
+                    'task_log_help_desk_id' => $hditem->item_id,
+                    'task_log_name' => 'Item Created: ' . $hditem->item_title,
+                    'task_log_date' => $hditem->item_created,
+                    'task_log_description' => $hditem->item_title,
+                    'task_log_hours' => w2PgetParam($_POST, 'task_log_hours', 0),
+                    'task_log_costcode' => w2PgetParam($_POST, 'task_log_costcode', ''));
+                if (!$obj->bind( $new_item_log ) || !$obj->store()) {
+                    $AppUI->setMsg( array_filter($obj->getError()), UI_MSG_ERROR );
+                    $AppUI->redirect('m=helpdesk&a=view&item_id=' . $hditem->item_id);
                 }
                 // Generate the description for attached file
                 if ($file_obj) {
