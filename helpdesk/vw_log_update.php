@@ -61,7 +61,7 @@ function updateStatus(obj)
     var tStart        = null;
     var total_minutes = -1;
 
-    public function UpdateTimer()
+    function UpdateTimer()
     {
        if (timerID) {
           clearTimeout(timerID);
@@ -78,7 +78,7 @@ function updateStatus(obj)
        timerID = setTimeout('UpdateTimer()', 60000);
     }
 
-    public function timerStart()
+    function timerStart()
     {
         if (!timerID) { // this means that it needs to be started
             timerSet();
@@ -93,7 +93,7 @@ function updateStatus(obj)
         }
     }
 
-    public function timerStop()
+    function timerStop()
     {
        if (timerID) {
           clearTimeout(timerID);
@@ -102,13 +102,13 @@ function updateStatus(obj)
        }
     }
 
-    public function timerReset()
+    function timerReset()
     {
         document.editFrm.task_log_hours.value = '0.00';
         total_minutes = -1;
     }
 
-    public function timerSet()
+    function timerSet()
     {
         total_minutes = Math.round(document.editFrm.task_log_hours.value * 60) -1;
     }

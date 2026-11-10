@@ -106,14 +106,14 @@ if (!$hditem) {
     $titleBlock->show();
 ?>
   <script language="JavaScript">
-  public function delIt()
+  function delIt()
   {
     if (confirm( "<?php print $AppUI->_('doDelete').' '.$AppUI->_('Item').'?';?>" )) {
       document.frmDelete.submit();
     }
   }
 
-  public function toggle_comment(id)
+  function toggle_comment(id)
   {
      var element = document.getElementById(id)
      element.style.display = (element.style.display == '' || element.style.display == "none") ? "inline" : "none"
