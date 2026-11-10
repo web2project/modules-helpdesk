@@ -264,9 +264,14 @@ function dump($var)
 // convert mysql date format into PHP date format
 function get_mysql_to_epoch($sqldate)
 {
-    list( $year, $month, $day, $hour, $minute, $second )= explode( '([^0-9])', $sqldate );
-    //echo $year.",".$month.",".$day;
-    return date( 'U', mktime( $hour, $minute, $second, $month, $day, $year) );
+    if (empty($sqldate) || strpos($sqldate, '0000-00-00') === 0) {
+        return false;
+    }
+
+    // Item dates are stored in UTC (see w2p_Database_Query::dbfnNowWithTZ())
+    $ts = strtotime($sqldate . ' UTC');
+
+    return ($ts === false) ? false : $ts;
 }
 
 // KZHAO: get how long ago
@@ -275,6 +280,9 @@ function get_time_ago($mysqltime)
         global $AppUI;
     $wrong=0;
     $timestamp=get_mysql_to_epoch($mysqltime);
+    if ($timestamp === false) {
+        return $AppUI->_('N/A');
+    }
 
         $elapsed_seconds = time() - $timestamp;
     // KZHAO  8-10-2006
@@ -330,6 +338,9 @@ function get_due_time($mysqltime, $listView=0)
     $color_months="339900";//green
     $color_long="66ff00";//
     $timestamp=get_mysql_to_epoch($mysqltime);
+    if ($timestamp === false) {
+        return $AppUI->_('N/A');
+    }
 
         $elapsed_seconds = time() - $timestamp;
     // KZHAO  8-10-2006
