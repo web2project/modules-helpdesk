@@ -54,6 +54,7 @@ $q = new w2p_Database_Query;
 $q->addQuery('task_log.*, user_username');
 $q->addTable('task_log');
 $q->addJoin('users','','user_id = task_log_creator');
+$q->addWhere('task_log_task = 0');
 $q->addWhere('task_log_help_desk_id = '. $item_id);
 $q->addOrder('task_log_date');
 $logs = $q->loadList();

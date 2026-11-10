@@ -10,9 +10,11 @@ $AppUI->loadCalendarJS();
 $users = getAllowedUsers();
 
 $task_log_id = intval( w2PgetParam( $_GET, 'task_log_id', 0 ) );
-$log = new CTask_Log();
+$log = new CHelpDesk_Log();
 if ($task_log_id) {
-    $log->load( $task_log_id );
+    if (!$log->load( $task_log_id ) || $log->task_log_help_desk_id != $item_id) {
+        $AppUI->redirect(ACCESS_DENIED);
+    }
 
     //Prevent users from editing other ppls timecards.
     // KZHAO  11-30-2006

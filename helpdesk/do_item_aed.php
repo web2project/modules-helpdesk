@@ -55,7 +55,7 @@ if ($do_task_log) { // called from HD task log
     }
 
     //then create/update the task log
-    $obj = new CTask_Log();
+    $obj = new CHelpDesk_Log();
 
     if (!$obj->bind( $_POST )) {
         $AppUI->setMsg( $obj->getError(), UI_MSG_ERROR );
@@ -67,11 +67,13 @@ if ($do_task_log) { // called from HD task log
         $obj->task_log_date = $date->format( FMT_DATETIME_MYSQL );
     }
 
+    $obj->task_log_help_desk_id = $hditem->item_id;
+
     $AppUI->setMsg('Task Log');
 
-    $obj->task_log_costcode = $obj->task_log_costcode;
     if (!$obj->store()) {
-        $AppUI->setMsg( $msg, UI_MSG_ERROR );
+        $errors = array_filter($obj->getError());
+        $AppUI->setMsg( $errors ? $errors : 'Access Denied', UI_MSG_ERROR, true );
         $AppUI->redirect('m=helpdesk&a=view&item_id=' . $hditem->item_id);
     } else {
         $body = $AppUI->_('Summary') . " : " . $obj->task_log_name . "\n";
