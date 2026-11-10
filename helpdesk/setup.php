@@ -158,6 +158,20 @@ class CSetupHelpDesk extends w2p_System_Setup
         }
 
         $i = 0;
+        // Administrators add their own applications under System Lookup Values.
+        $applications = array('Not Specified');
+        foreach ($applications as $application) {
+            $q->clear();
+            $q->addTable('sysvals');
+            $q->addInsert('sysval_key_id', 1);
+            $q->addInsert('sysval_title', 'HelpDeskApplic');
+            $q->addInsert('sysval_value', $application);
+            $q->addInsert('sysval_value_id', $i);
+            $q->exec();
+            $i++;
+        }
+
+        $i = 0;
         $statuses = array('Unassigned', 'Open', 'Closed', 'On Hold', 'Testing');
         foreach ($statuses as $status) {
             $q->clear();
