@@ -42,9 +42,9 @@ if ($period) {
 	$end_date = new w2p_Utilities_Date($ts);
 
 	if ($sign > 0) {
-		$end_date->addSpan(new Date_Span("$days,0,0,0"));
+		$end_date->addDays((int) $days);
 	} else {
-		$start_date->subtractSpan(new Date_Span("$days,0,0,0"));
+		$start_date->addDays(-(int) $days);
 	}
 
 	$do_report = 1;
@@ -55,8 +55,8 @@ if ($period) {
 	$end_date = intval($list_end_date) ? new w2p_Utilities_Date($list_end_date) : new w2p_Utilities_Date();
 }
 
-if (!$list_start_date) {
-	$start_date->subtractSpan(new Date_Span('14,0,0,0'));
+if (!$period && !$list_start_date) {
+	$start_date->addDays(-14);
 }
 $end_date->setTime(23, 59, 59);
 
@@ -176,7 +176,11 @@ if ($do_report) {
 	echo '<br />';
 	echo $AppUI->getTheme()->styleRenderBoxTop();
 
-	echo "Call Log entries for ticket created from " . $start_date->format( $df ) . ' to ' . $end_date->format( $df ), 9 ;
+	if ($log_all) {
+		echo $AppUI->_('All open entries');
+	} else {
+		echo "Call Log entries for ticket created from " . $start_date->format( $df ) . ' to ' . $end_date->format( $df );
+	}
 
 	echo "<table cellspacing=\"1\" cellpadding=\"4\" border=\"0\" class=\"tbl\">";
 	echo "<tr>";
@@ -190,21 +194,14 @@ if ($do_report) {
 	  echo "<th>Priority</th>";
   echo "</tr>";
 
+	$ist = w2PgetSysVal('HelpDeskStatus');
+	$ipr = w2PgetSysVal('HelpDeskPriority');
 	foreach ($Task_List as $Tasks) {
 		$log_date = new w2p_Utilities_Date( $Tasks['item_created'] );
-    $q = new w2p_Database_Query;
-    $q->addQuery('TRIM(SUBSTRING_INDEX(SUBSTRING(sysval_value, LOCATE(\''.
-                  $Tasks['item_status'] . '|\', sysval_value) + 1), \'\\n\', 1)) item_status_desc');
-    $q->addTable('sysvals');
-    $q->addWhere('sysval_title =\'HelpDeskStatus\'');
-    $Log_Status = $q->loadHash();
-		if (substr($Log_Status['item_status_desc'], 0, 6) != 'Closed') {
-      $q = new w2p_Database_Query;
-      $q->addQuery('TRIM(SUBSTRING_INDEX(SUBSTRING(sysval_value, LOCATE(\''.
-                    $Tasks['item_status'] . '|\', sysval_value) + 1), \'\\n\', 1)) item_priority_desc');
-      $q->addTable('sysvals');
-      $q->addWhere('sysval_title =\'HelpDeskPriority\'');
-      $Log_Priority = $q->loadHash();
+    // One sysval row per value since v3; look them up by id.
+    $Log_Status = array('item_status_desc' => isset($ist[$Tasks['item_status']]) ? $AppUI->_($ist[$Tasks['item_status']]) : '');
+		if (!isset($ist[$Tasks['item_status']]) || 'Closed' != $ist[$Tasks['item_status']]) {
+      $Log_Priority = array('item_priority_desc' => isset($ipr[$Tasks['item_priority']]) ? $AppUI->_($ipr[$Tasks['item_priority']]) : '');
   		$str =  "<tr valign=\"top\">";
   		$str .= "<td align=\"right\">".$Tasks['item_id']."</td>";
   		$str .= "<td>".$log_date->format( $df )."</td>";
