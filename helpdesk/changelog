@@ -15,3 +15,14 @@
            
  
               
+2026-11-10 - 5.0 for web2project 5 and PHP 8.3:
+           - runs on web2project 5: database calls, PHP 8 fixes, v5 class names, form tokens, theme boxes
+           - Help Desk logs saved with CHelpDesk_Log (they could not be saved at all)
+           - security: SQL injection in the list, stored XSS, code injection through Configure,
+             delete and edit permissions, export to task as a POST action
+           - edits record history and send notices again; attachments, deadlines, the chosen task,
+             the Application list and the reports work again
+           - item dates stored in UTC and shown in each user's time zone
+           - upgrade from 0.3-0.8 rewritten; uninstall removes the value lists
+           - items saved through the core controller; core pagination
+           - PDF report output removed (no longer in web2project 5)
