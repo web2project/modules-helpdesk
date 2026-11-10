@@ -165,10 +165,12 @@ class CHelpDesk extends w2p_Core_BaseObject
 
     public function delete($oid = null)
     {
-        // This section will grant every request to delete an HDitem
         $k = $this->_tbl_key;
         if ($oid) {
             $this->$k = intval( $oid );
+        }
+        if (!$this->canDelete()) {
+            return $this->_AppUI->_('noDeletePermission');
         }
         //load the item first so we can get the item_title for history
         $this->load($this->item_id);

@@ -19,7 +19,9 @@ $notify_all = isset($_POST['item_notify']) ? w2PgetParam( $_POST,'item_notify',0
 if ($do_task_log) { // called from HD task log
     //first update the status on to current helpdesk item.
     $hditem = new CHelpDesk();
-    $hditem->load( $item_id );
+    if (!$item_id || !$hditem->load( $item_id ) || !$hditem->canEdit()) {
+        $AppUI->redirect(ACCESS_DENIED);
+    }
     $hditem->item_updated = $update;
 
     $new_status = w2PgetParam( $_POST, 'item_status', 0 );
@@ -95,6 +97,15 @@ if ($do_task_log) { // called from HD task log
     if ( !$hditem->bind( $_POST )) {
         $AppUI->setMsg( $hditem->error, UI_MSG_ERROR );
         $AppUI->redirect('m=helpdesk&a=view&item_id=' . $hditem->item_id);
+    }
+
+    if ($del) {
+        $allowed = $item_id && $hditem->canDelete(null, $item_id);
+    } else {
+        $allowed = $hditem->canAddEdit();
+    }
+    if (!$allowed) {
+        $AppUI->redirect(ACCESS_DENIED);
     }
 
     $AppUI->setMsg( 'Help Desk Item', UI_MSG_OK );
