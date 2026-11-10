@@ -150,72 +150,17 @@ if ($do_task_log) { // called from HD task log
         }
 
         // Kang: 3-15-2007
-        // file uploading
-        if (isset( $_FILES['hdfile']) && isset($_FILES['hdfile']['name']) && $_FILES['hdfile']['name']!='') {
-            $file_obj = new CFile();
-            $file_info=array();
-            $acl =& $AppUI->acl();
-            if ( ! $acl->checkModule('files', 'add')) {
-                $AppUI->setMsg($AppUI->_( "noDeletePermission" ));
+        // file uploading: checked here, saved once the item has an id
+        $upload = (isset($_FILES['hdfile']['name']) && '' != $_FILES['hdfile']['name']) ? $_FILES['hdfile'] : null;
+        if ($upload) {
+            if (!$AppUI->acl()->checkModule('files', 'add')) {
                 $AppUI->redirect(ACCESS_DENIED);
             }
-            $file_obj->_message = 'added';
-            $file_info['file_version'] = 1.0;
-            $file_info['file_category'] = 0;
-            $file_info['file_parent'] = 0;
-            $file_info['file_project'] = $hditem->item_project_id;
-            if (!$new_item) {
-                $file_info['file_description'] = $AppUI->_('This file is associated with helpdesk item') . ' ' .$hditem->item_id . ' ('. $hditem->item_title . ')';
-                $file_info['file_helpdesk_item'] = $hditem->item_id;
+            if (UPLOAD_ERR_OK != $upload['error'] || $upload['size'] < 1) {
+                $AppUI->setMsg( 'Upload file size is zero. Process aborted.', UI_MSG_ERROR );
+                $AppUI->redirect('m=helpdesk' . ($hditem->item_id ? '&a=view&item_id=' . (int) $hditem->item_id : ''));
             }
-            $file_info['file_owner']=$AppUI->user_id;
-
-            if (!$file_obj->bind( $file_info )) {
-                $AppUI->setMsg( $file_obj->getError(), UI_MSG_ERROR );
-                $AppUI->redirect();
-            }
-
-            $upload=null;
-            $upload = $_FILES['hdfile'];
-            if ($upload['size'] < 1) {
-                if (!$file_id) {
-                    $AppUI->setMsg( 'Upload file size is zero. Process aborted.', UI_MSG_ERROR );
-                    $AppUI->redirect('m=helpdesk&a=view&item_id='.$hditem->item_id);
-                }
-            } else {
-                // store file with a unique name
-                $file_obj->file_name = $upload['name'];
-                $file_obj->file_type = $upload['type'];
-                $file_obj->file_size = $upload['size'];
-                $file_obj->file_date = str_replace("'", '', $db->DBTimeStamp(time()));
-                $file_obj->file_real_filename = uniqid( rand() );
-                $res = $file_obj->moveTemp( $upload );
-                if (!$res) {
-                    $AppUI->setMsg( 'File could not be written', UI_MSG_ERROR );
-                    $AppUI->redirect();
-                }
-            }
-
-            if (! $file_obj->file_version_id) {
-                $q  = new w2p_Database_Query;
-                $q->addTable('files');
-                $q->addQuery('file_version_id');
-                $q->addOrder('file_version_id DESC');
-                $q->setLimit(1);
-                $sql = $q->prepare();
-                $latest_file_version = $q->loadResult($sql);
-                $file_obj->file_version_id = $latest_file_version + 1;
-            }
-
-            if (($msg = $file_obj->store()) !== true) {
-                $AppUI->setMsg( $msg, UI_MSG_ERROR );
-            }
-            // add the link of the file to the description of the helpdesk item
-            $hd_file_info="\n------------------\n" . $AppUI->_('Associated File Name:'). ' '.$file_obj->file_name;
-            $hd_file_info.="  Link: ".$w2Pconfig['base_url']."/fileviewer.php?file_id=".$file_obj->file_id;
-            $hd_file_info.="\n------------------\n";
-            $hditem->item_summary=$hditem->item_summary . $hd_file_info;
-        }// end of file uploading
+        }
 
         if (!$hditem->store()) {
             $AppUI->setMsg( $msg, UI_MSG_ERROR );
@@ -236,13 +181,31 @@ if ($do_task_log) { // called from HD task log
                     $AppUI->setMsg( array_filter($obj->getError()), UI_MSG_ERROR );
                     $AppUI->redirect('m=helpdesk&a=view&item_id=' . $hditem->item_id);
                 }
-                // Generate the description for attached file
-                if ($file_obj) {
-                    $file_obj->file_description = $AppUI->_('This file is associated with helpdesk item') . ' ' .$hditem->item_id . ' ('. $hditem->item_title . ')';
-                    $file_obj->file_helpdesk_item=$hditem->item_id;
-                    if (($msg = $file_obj->store()) !== true) {
-                        $AppUI->setMsg( $msg, UI_MSG_ERROR );
-                    }
+            }
+            if ($upload) {
+                $file_obj = new CFile();
+                $file_obj->file_version = 1;
+                $file_obj->file_category = 0;
+                $file_obj->file_parent = 0;
+                $file_obj->file_project = (int) $hditem->item_project_id;
+                $file_obj->file_task = (int) $hditem->item_task_id;
+                $file_obj->file_owner = $AppUI->user_id;
+                $file_obj->file_description = $AppUI->_('This file is associated with helpdesk item') . ' ' . $hditem->item_id . ' (' . $hditem->item_title . ')';
+                $file_obj->file_name = $upload['name'];
+                $file_obj->file_type = $upload['type'];
+                $file_obj->file_size = (int) $upload['size'];
+                if (!$file_obj->moveTemp($upload)) {
+                    $AppUI->setMsg( 'File could not be written', UI_MSG_ERROR );
+                } elseif (!$file_obj->store()) {
+                    @unlink(W2P_BASE_DIR . '/files/' . (int) $file_obj->file_project . '/' . $file_obj->file_real_filename);
+                    $AppUI->setMsg( array_filter($file_obj->getError()), UI_MSG_ERROR );
+                } else {
+                    // add the link of the file to the description of the helpdesk item
+                    $hd_file_info = "\n------------------\n" . $AppUI->_('Associated File Name:') . ' ' . $file_obj->file_name;
+                    $hd_file_info .= "  Link: " . w2PgetConfig('base_url') . "/fileviewer.php?file_id=" . $file_obj->file_id;
+                    $hd_file_info .= "\n------------------\n";
+                    $hditem->item_summary = $hditem->item_summary . $hd_file_info;
+                    $hditem->store();
                 }
             }
             // KZHAO  8-7-2006
