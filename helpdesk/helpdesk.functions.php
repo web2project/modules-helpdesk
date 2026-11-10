@@ -34,6 +34,23 @@ function helpdesk_config($reload = false)
 }
 $GLOBALS['HELPDESK_CONFIG'] = helpdesk_config();
 
+/**
+ * Loads the Help Desk value lists into the globals the module uses ($ict,
+ * $ics, $ios, $iap, $ipr, $isv, $ist and $isa), for pages and actions that
+ * didn't load them themselves.
+ */
+function helpdesk_load_sysvals()
+{
+    $lists = array('ict' => 'HelpDeskCallType', 'ics' => 'HelpDeskSource', 'ios' => 'HelpDeskService',
+        'iap' => 'HelpDeskApplic', 'ipr' => 'HelpDeskPriority', 'isv' => 'HelpDeskSeverity',
+        'ist' => 'HelpDeskStatus', 'isa' => 'HelpDeskAuditTrail');
+    foreach ($lists as $var => $title) {
+        if (!isset($GLOBALS[$var]) || !is_array($GLOBALS[$var])) {
+            $GLOBALS[$var] = w2PgetSysVal($title);
+        }
+    }
+}
+
 function getAllowedUsers($companyid=0,$activeOnly=0)
 {
   global $HELPDESK_CONFIG, $AppUI, $m;

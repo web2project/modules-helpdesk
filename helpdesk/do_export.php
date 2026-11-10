@@ -6,7 +6,8 @@ if (!defined('W2P_BASE_DIR')) {
 include_once 'helpdesk.functions.php';
 
 //KZHAO  10-24-2006
-global $HELPDESK_CONFIG, $w2Pconfig;
+global $HELPDESK_CONFIG, $w2Pconfig, $ist;
+helpdesk_load_sysvals();
 $item_id = (int) w2PgetParam($_POST, 'item_id', 0);
 
 // Pull data

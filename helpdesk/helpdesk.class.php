@@ -222,7 +222,8 @@ class CHelpDesk extends w2p_Core_BaseObject
 
   public function notifymsg($type, $log_msg, $email_list=null)
   {
-    global $w2Pconfig, $HELPDESK_CONFIG;
+    global $w2Pconfig, $HELPDESK_CONFIG, $ist, $ict;
+    helpdesk_load_sysvals();
     if (!isset($email_list)) {
       $email_list = array();
       if (($type!=TASK_LOG) || $HELPDESK_CONFIG['task_watchers_notification'] ) {
@@ -354,6 +355,7 @@ class CHelpDesk extends w2p_Core_BaseObject
   public function log_status_changes()
   {
     global $ist, $ict, $ics, $ios, $iap, $ipr, $isv;
+    helpdesk_load_sysvals();
     if (w2PgetParam( $_POST, "item_id")) {
        $item_id = (int) w2PgetParam( $_POST, "item_id");
        $hditem = new CHelpDesk();
@@ -478,7 +480,8 @@ class CHelpDesk extends w2p_Core_BaseObject
 
     public function log_status($audit_code, $commentfrom="", $commentto="", $notify=0)
     {
-        global $isa ;
+        global $isa;
+        helpdesk_load_sysvals();
         if ($commentto) {
             $sep = ' ';
             $sepend = ' ';

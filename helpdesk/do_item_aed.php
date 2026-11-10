@@ -3,8 +3,11 @@ if (!defined('W2P_BASE_DIR')) {
     die('You should not access this file directly');
 }
 
+include_once W2P_BASE_DIR . '/modules/helpdesk/helpdesk.functions.php';
+
 global $HELPDESK_CONFIG, $w2Pconfig;
 global $ist,$ict;
+helpdesk_load_sysvals();
 
 $del = (int) w2PgetParam( $_POST, 'del', 0 );// the last parameter is the default value
 $item_id = (int) w2PgetParam( $_POST, 'item_id', 0 );
