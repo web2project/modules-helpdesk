@@ -541,8 +541,7 @@ function doWatchers($list, $hditem, $notify_all) {//KZHAO 8-7-2006
     $q->addQuery('user_id');
     $q->addTable('helpdesk_item_watchers');
     $q->addWhere('item_id = ' . (int) $hditem->item_id);
-    $current_users = $q->loadHashList();
-    $current_users = array_keys($current_users);
+    $current_users = $q->loadColumn();
 
     # Delete the existing watchers as the list might have changed
     $q = new w2p_Database_Query;

@@ -333,8 +333,7 @@ class CHelpDesk extends w2p_Core_BaseObject
           $q->addJoin('contacts','c','u.user_contact = c.contact_id');
           $q->addWhere('hdw.item_id = ' . (int) $this->item_id);
 
-        $log_user_email = $q->loadHashList();
-        $log_user_email = array_keys($log_user_email);
+        $log_user_email = $q->loadColumn();
         foreach ($log_user_email as $user_email) {
              if (trim($user_email)) {
                $email_list[] = $user_email;
@@ -356,8 +355,7 @@ class CHelpDesk extends w2p_Core_BaseObject
             $q->addJoin('contacts','c','u.user_contact = c.contact_id');
           $q->addWhere('u.user_id = ' . (int) $this->item_assigned_to);
 
-          $log_user_email = $q->loadHashList();
-          $log_user_email = array_keys($log_user_email);
+          $log_user_email = $q->loadColumn();
           foreach ($log_user_email as $user_email) {
             if (trim($user_email) ) {
                  $email_list[] = $user_email;
