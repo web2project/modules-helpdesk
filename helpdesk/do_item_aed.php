@@ -12,8 +12,9 @@ $do_task_log = w2PgetParam( $_POST, 'task_log', 0 );
 $deadline=w2PgetParam( $_POST, 'item_deadline', 0 );
 
 $new_item = !($item_id>0);
-$updated_date = new w2p_Utilities_Date();
-$update = $updated_date->format( FMT_DATETIME_MYSQL );
+// Item dates are stored in UTC, like item_created and item_modified.
+$nowQuery = new w2p_Database_Query;
+$update = $nowQuery->dbfnNowWithTZ();
 $notify_all = isset($_POST['item_notify']) ? w2PgetParam( $_POST,'item_notify',0) : $HELPDESK_CONFIG['default_notify_by_email'];
 
 if ($do_task_log) { // called from HD task log
@@ -112,7 +113,7 @@ if ($do_task_log) { // called from HD task log
 
     if ($del) {// to delete an item
         $hditem->load( $item_id );
-        $hditem->item_updated = $udate;
+        $hditem->item_updated = $update;
         if (!$hditem->store()) {
             $AppUI->setMsg( $msg, UI_MSG_ERROR );
             $AppUI->redirect();
@@ -129,11 +130,11 @@ if ($do_task_log) { // called from HD task log
             $item_date = new w2p_Utilities_Date();
             $idate = $item_date->format( FMT_DATETIME_MYSQL );
             $hditem->item_created = $idate;
-            $hditem->item_updated = $udate;
+            $hditem->item_updated = $update;
             $hditem->item_notify = $notify_all;
         } else {
             $hditem->item_notify = $notify_all;
-            $hditem->item_updated = $udate;
+            $hditem->item_updated = $update;
             $status_log_msg = $hditem->log_status_changes();
         }
 

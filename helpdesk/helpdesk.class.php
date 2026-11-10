@@ -56,6 +56,8 @@ class CHelpDesk extends w2p_Core_BaseObject
     public $item_status = NULL;
     public $item_project_id = NULL;
     public $item_company_id = NULL;
+    public $item_task_id = NULL;
+    public $item_parent = NULL;
 
     public $item_assigned_to = NULL;
     public $item_notify = 0;
@@ -68,7 +70,7 @@ class CHelpDesk extends w2p_Core_BaseObject
     public $item_created_by = NULL;
     public $item_created = NULL;
     public $item_modified = NULL;
-    //public $item_updated = NULL;
+    public $item_updated = NULL;
     public $item_deadline =NULL;
 
     public function __construct()
