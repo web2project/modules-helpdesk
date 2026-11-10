@@ -12,7 +12,6 @@ if (!canEdit('system')) {
 	$AppUI->redirect(ACCESS_DENIED);
 }
 
-@include_once( "./functions/admin_func.php" );
 
 $CONFIG_FILE = "./modules/helpdesk/config.php";
 
@@ -340,7 +339,7 @@ foreach ($config_options as $key=>$value){
           <?php
           break;
         case 'select': 
-          print arraySelect( $value["list"], $key, 'class="text" size="1" id="' . $key . '" ' . $value["events"], $value["value"] );
+          print hd_select( $value["list"], $key, 'class="text" size="1" id="' . $key . '" ' . (isset($value["events"]) ? $value["events"] : ''), $value["value"] );
           break;
         case 'multiselect':
           ?>
@@ -368,10 +367,10 @@ foreach ($config_options as $key=>$value){
             if($key=='default_watcher'){ ?>
                 <label><input type="radio" name="<?php echo $key; ?>" id="<?php echo $key; ?>" 
                         value=<?php echo $v; ?> 
-                        <?php echo (($value['value'] == $v)?"checked":""); ?> <?php echo $value['events']; ?> onClick=enableWatcherList(<?php echo $v; ?>)> <?php echo $n;?></label> 
+                        <?php echo (($value['value'] == $v)?"checked":""); ?> <?php echo isset($value['events']) ? $value['events'] : ''; ?> onClick=enableWatcherList(<?php echo $v; ?>)> <?php echo $n;?></label> 
             <?php }
             else {?>
-                <label><input type="radio" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value=<?php echo $v; ?> <?php echo (($value['value'] == $v)?"checked":""); ?> <?php echo $value['events']; ?>> <?php echo $n;?></label>
+                <label><input type="radio" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value=<?php echo $v; ?> <?php echo (($value['value'] == $v)?"checked":""); ?> <?php echo isset($value['events']) ? $value['events'] : ''; ?>> <?php echo $n;?></label>
           <?php }
           }
           break;

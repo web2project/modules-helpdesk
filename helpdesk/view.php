@@ -64,15 +64,10 @@ if (!$hditem) {
     $name = $hditem['item_requestor'];
     $assigned_to_name = $hditem['item_assigned_to'] ? $hditem['assigned_fullname'] : '';
 
-    $user = new CUser();
-    $user->load($hditem['item_assigned_to']);
-    $contact = new CContact();
-    $contact->contact_id = $user->user_contact;
-    $contactMethods = $contact->getContactMethods(array('email_primary'));
-    $assigned_email = $contactMethods['email_primary'];
+    $assigned_email = hd_user_email($hditem['item_assigned_to']);
 
     $q = new w2p_Database_Query;
-    $q->addQuery('helpdesk_item_watchers.user_id,
+    $q->addQuery('helpdesk_item_watchers.user_id, contact_email,
             CONCAT(contact_first_name, \' \', contact_last_name) as name');
     $q->addTable('helpdesk_item_watchers');
     $q->addJoin('users','','helpdesk_item_watchers.user_id = users.user_id');
@@ -258,7 +253,7 @@ if (!$hditem) {
 
       <tr>
         <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Application')?>:</td>
-        <td class="hilite" width="100%"><?php echo $AppUI->_(@$iap[$hditem["item_application"]])?></td>
+        <td class="hilite" width="100%"><?php echo $AppUI->_(isset($iap[$hditem["item_application"]]) ? $iap[$hditem["item_application"]] : '')?></td>
       </tr>
       </table>
     </td>

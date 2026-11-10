@@ -13,9 +13,6 @@ $ist = w2PgetSysVal( 'HelpDeskStatus' );
 
 $item_perms = getItemPerms();
 
-$ict = w2PgetSysVal( 'HelpDeskCallType' );
-$ist = w2PgetSysVal('HelpDeskStatus');
-
 foreach ($ict as $k => $v) {
     $q = new w2p_Database_Query;
     $q->addQuery('item_status, count(item_id)');
@@ -50,7 +47,7 @@ foreach ($ict as $k => $v) {
 
         foreach ($ist as $kst => $vst) {
             $s .= "<td align=\"center\"><a href=\"?m=helpdesk&a=list&item_calltype={$kct}&item_status=$kst\">"
-          . @$stats[$kct][$kst]
+          . (isset($stats[$kct][$kst]) ? (int) $stats[$kct][$kst] : 0)
           . "</a></td>";
         }
 

@@ -101,13 +101,13 @@ $taskInfo= array( "task_id"=>0,
 $result= $newTask->bind( $taskInfo);
 if (!$result) {
     $AppUI->setMsg( $newTask->getError(), UI_MSG_ERROR );
-    $AppUI->redirect();
+    $AppUI->redirect("m=helpdesk&a=view&item_id=$item_id");
 }
 $result = $newTask->store();
 
-if (is_array($result)) {
-    $AppUI->setMsg( $msg, UI_MSG_ERROR );
-    $AppUI->redirect(); // Store failed don't continue?
+if (!$result) {
+    $AppUI->setMsg( array_filter($newTask->getError()), UI_MSG_ERROR );
+    $AppUI->redirect("m=helpdesk&a=view&item_id=$item_id"); // Store failed don't continue
 } else {
     $ref_hd ="This helpdesk item has been exported to task #".$newTask->task_id.".\n";
     $ref_hd.="Link: ".$w2Pconfig['base_url']."/index.php?m=tasks&a=view&task_id=".$newTask->task_id."\n";
@@ -116,9 +116,9 @@ if (is_array($result)) {
     $org_hditem->item_updated=$nowUTC;
     $org_hditem->item_summary=$ref_hd.$org_hditem->item_summary;
     $result = $org_hditem->store();
-    if (is_array($result)) {
-        $AppUI->setMsg( $msg, UI_MSG_ERROR );
-        $AppUI->redirect();
+    if (!$result) {
+        $AppUI->setMsg( array_filter($org_hditem->getError()), UI_MSG_ERROR );
+        $AppUI->redirect("m=helpdesk&a=view&item_id=$item_id");
     }
     $newTask->updateAssigned($hditem["item_assigned_to"], array($hditem["item_assigned_to"] => 100));
 

@@ -12,6 +12,35 @@ function hd_e($value)
 }
 
 /**
+ * arraySelect() takes its list by reference, so passing it an expression
+ * (such as arrayMerge(...)) raises a notice. This passes a variable.
+ */
+function hd_select(array $list, $name, $attribs, $selected, $translate = false)
+{
+    return arraySelect($list, $name, $attribs, $selected, $translate);
+}
+
+/**
+ * A user's e-mail address (from their contact), or '' when there is none.
+ */
+function hd_user_email($user_id)
+{
+    static $emails = array();
+
+    $user_id = (int) $user_id;
+    if (!isset($emails[$user_id])) {
+        $q = new w2p_Database_Query;
+        $q->addTable('users', 'u');
+        $q->addJoin('contacts', 'c', 'c.contact_id = u.user_contact', 'inner');
+        $q->addQuery('c.contact_email');
+        $q->addWhere('u.user_id = ' . $user_id);
+        $emails[$user_id] = (string) $q->loadResult();
+    }
+
+    return $emails[$user_id];
+}
+
+/**
  * A date the module stored in UTC, as a w2p_Utilities_Date in the current
  * user's time zone, for display.
  */
@@ -120,7 +149,7 @@ function getAllowedUsers($companyid=0,$activeOnly=0)
 // eliminate non-user's companies if needed
 function getAllowedCompanies($companyId=0)
 {
-  global $AppUI;
+  global $AppUI, $HELPDESK_CONFIG;
   $company = new CCompany();
 
   $allowedCompanies = $company->getAllowedRecords( $AppUI->user_id, 'company_id,company_name', 'company_name' );
@@ -224,6 +253,7 @@ function getItemPerms()
   //it's requested by a user and that user is you
   $permarr[] = " (item_requestor_type=1 AND item_requestor_id=".$AppUI->user_id.') ' ;
 
+  $projectIds = array();
   if ($HELPDESK_CONFIG['use_project_perms']) {
         $projectIds = array_keys($allowedProjects);
   } else {
@@ -520,34 +550,32 @@ function doWatchers($list, $hditem, $notify_all) {//KZHAO 8-7-2006
     $q->addWhere('item_id = ' . (int) $hditem->item_id);
     $q->exec();
 
-    if (!$del) {
-        if ($list) {
-            foreach ($watcherlist as $watcher) {
-                $q = new w2p_Database_Query;
-                $q->addQuery('user_id, c.contact_email');
-                $q->addTable('users');
-                $q->addJoin('contacts','c','user_contact = contact_id');
-                $q->addWhere('user_id = ' . (int) $watcher);
-                if ($notify_all) {
-                    $rows = $q->loadlist($sql);
-                    $email_list = array();
-                    foreach ($rows as $row) {
-                        # Send the notification that they've been added to a watch list.
-                        //KZHAO 8-3-2006: only when users choose to send emails
-                        if (!in_array($row['user_id'],$current_users)) {
-                            $email_list[] = $row['contact_email'];
-                        }
+    if ($list) {
+        foreach ($watcherlist as $watcher) {
+            $q = new w2p_Database_Query;
+            $q->addQuery('user_id, c.contact_email');
+            $q->addTable('users');
+            $q->addJoin('contacts','c','user_contact = contact_id');
+            $q->addWhere('user_id = ' . (int) $watcher);
+            if ($notify_all) {
+                $rows = $q->loadList();
+                $email_list = array();
+                foreach ($rows as $row) {
+                    # Send the notification that they've been added to a watch list.
+                    //KZHAO 8-3-2006: only when users choose to send emails
+                    if (!in_array($row['user_id'],$current_users)) {
+                        $email_list[] = $row['contact_email'];
                     }
-                    $hditem->notifymsg(NEW_WATCHER_LOG, '', $email_list);
                 }
-
-                $q = new w2p_Database_Query;
-                $q->addTable('helpdesk_item_watchers');
-                $q->addInsert('item_id', (int) $hditem->item_id);
-                $q->addInsert('user_id', (int) $watcher);
-                $q->addInsert('notify', 'Y');
-                $q->exec();
+                $hditem->notifymsg(NEW_WATCHER_LOG, '', $email_list);
             }
+
+            $q = new w2p_Database_Query;
+            $q->addTable('helpdesk_item_watchers');
+            $q->addInsert('item_id', (int) $hditem->item_id);
+            $q->addInsert('user_id', (int) $watcher);
+            $q->addInsert('notify', 'Y');
+            $q->exec();
         }
     }
 }
@@ -571,12 +599,12 @@ function vw_idx_handler($type)
         case 0:// newly created open ticket today
             $date_field_title = $AppUI->_('Opened On');
             $date_field_name = "item_created";
-            $where .= "(TO_DAYS(NOW()) - TO_DAYS(his.status_date) = 0) AND item_status = 1 AND (his.status_code = 0)";
+            $where .= "(TO_DAYS(UTC_TIMESTAMP()) - TO_DAYS(his.status_date) = 0) AND item_status = 1 AND (his.status_code = 0)";
             break;
         case 1:// Closed today
             $date_field_title = $AppUI->_('Closed On');
             $date_field_name = "status_date";
-            $where .= "item_status=2 AND (TO_DAYS(NOW()) - TO_DAYS(status_date) = 0) AND status_code=11";
+            $where .= "item_status=2 AND (TO_DAYS(UTC_TIMESTAMP()) - TO_DAYS(status_date) = 0) AND status_code=11";
             break;
         case 2: // Mine open
             $date_field_title = $AppUI->_('Opened On');
@@ -586,7 +614,7 @@ function vw_idx_handler($type)
         case 3: // Any state by project
             $date_field_title = $AppUI->_('Opened On');
             $date_field_name = "item_created";
-            $where .= "item_project_id = $project_id";
+            $where .= "item_project_id = " . (int) $project_id;
             break;
         default:
             print "Shouldn't be here (for now)";
@@ -650,8 +678,8 @@ function vw_idx_handler($type)
             } else {
                 $tc = ' ';
             }
-            if ($row['status_date']) {
-                $datesd = hd_user_date( $row['status_date'] );
+            if ($row['sd']) {
+                $datesd = hd_user_date( $row['sd'] );
                 $sd = $datesd->format( $format );
             } else {
                 $sd = ' ';
@@ -675,13 +703,7 @@ function vw_idx_handler($type)
                 <td align="center" nowrap="nowrap">
                     <?php
                     if ($row['item_assigned_to']) {
-                        $user = new CUser();
-                        $user->load($row['item_assigned_to']);
-                        $contact = new CContact();
-                        $contact->contact_id = $user->user_contact;
-                        $contactMethods = $contact->getContactMethods(array('email_primary'));
-                        $assigned_email = $contactMethods['email_primary'];
-                        print "<a href='mailto:{$assigned_email}'>" . hd_e($row['assigned_fullname']) . "</a>";
+                        print '<a href="mailto:' . hd_e(hd_user_email($row['item_assigned_to'])) . '">' . hd_e($row['assigned_fullname']) . "</a>";
                     } else {
                         print $row['assigned_fullname'] ? hd_e($row['assigned_fullname']) : "-";
                     }

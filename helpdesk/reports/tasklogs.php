@@ -18,6 +18,7 @@ $do_report = w2PgetParam($_GET, 'do_report', 0);
 $log_all = w2PgetParam($_GET, 'log_all', 0);
 $log_ignore = w2PgetParam($_GET, 'log_ignore', 0);
 $log_userfilter = w2PgetParam($_GET, 'log_userfilter', '0');
+$company_id = (int) w2PgetParam($_GET, 'company_id', 0);
 
 $log_start_date = w2PgetParam($_GET, 'log_start_date', 0);
 $log_end_date = w2PgetParam($_GET, 'log_end_date', 0);
@@ -232,7 +233,7 @@ if ($do_report) {
 			}
 // dylan_cuthbert; auto-translation end
 			?></td>
-		<td><?php echo $task_log_costcodes[$log['task_log_costcode']];?></td>
+		<td><?php echo isset($task_log_costcodes[$log['task_log_costcode']]) ? hd_e($task_log_costcodes[$log['task_log_costcode']]) : ''; ?></td>
 		<td align="right"><?php printf( "%.2f", $log['task_log_hours'] );?></td>
 		<td align="right"><?php printf( "%.2f", $log['billingcode_value'] );?></td>
 		<td align="right"><?php printf( "%.2f", $log['amount'] );?></td>

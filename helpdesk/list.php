@@ -15,6 +15,10 @@ $ipr = w2PgetSysVal( 'HelpDeskPriority' );
 $isv = w2PgetSysVal( 'HelpDeskSeverity' );
 $ist = w2PgetSysVal( 'HelpDeskStatus' );
 
+$req_project_id = (int) w2PgetParam($_REQUEST, 'project_id', 0);
+$req_company_id = (int) w2PgetParam($_REQUEST, 'company_id', 0);
+$CR = "\n";
+
 $df = $AppUI->getPref( 'SHDATEFORMAT' );
 $tf = $AppUI->getPref( 'TIMEFORMAT' );
 $format = $df." ".$tf;
@@ -71,7 +75,7 @@ if ($HELPDESK_CONFIG['search_criteria_search']) {
                 OR lower(hi.item_summary) LIKE lower($like))";
   }
 
-  if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
+  if (!$req_project_id && !$req_company_id) {
     $selectors[] = "<td align=\"right\"><label for=\"search\">"
                . $AppUI->_('Search')
                . ":</label></td><td nowrap=\"nowrap\">"
@@ -94,11 +98,11 @@ if ($HELPDESK_CONFIG['search_criteria_call_type']) {
     $tarr[] = "hi.item_calltype=$calltype";
   }
 
-  if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
+  if (!$req_project_id && !$req_company_id) {
     $selectors[] = "<td align=\"right\" nowrap><label for=\"call_type\">"
                . $AppUI->_('Call Type')
                . ":</label></td><td>"
-               . arraySelect( arrayMerge( array( '-1'=>'All' ), $ict ),
+               . hd_select( arrayMerge( array( '-1'=>'All' ), $ict ),
                               'item_calltype',
                               'size="1" id="call_type" class="text" onchange="changeList()"',
                               $calltype, true )
@@ -120,11 +124,11 @@ if ($HELPDESK_CONFIG['search_criteria_status']) {
     $tarr[] = "hi.item_status<>2";
   }
 
-  if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
+  if (!$req_project_id && !$req_company_id) {
     $selectors[] = "<td align=\"right\"><label for=\"status\">"
                . $AppUI->_('Status')
                . ":</label></td><td>"
-               . arraySelect( arrayMerge( array( '-1'=>'All', '-2'=>'All (not closed)'), $ist ),
+               . hd_select( arrayMerge( array( '-1'=>'All', '-2'=>'All (not closed)'), $ist ),
                               'item_status',
                               'size="1" id="status" class="text" onchange="changeList()"',
                               $status, true )
@@ -144,11 +148,11 @@ if ($HELPDESK_CONFIG['search_criteria_priority']) {
     $tarr[] = "hi.item_priority=$priority";
   }
 
-  if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
+  if (!$req_project_id && !$req_company_id) {
     $selectors[] = "<td align=\"right\"><label for=\"priority\">"
                . $AppUI->_('Priority')
                . ":</label></td><td>"
-               . arraySelect( arrayMerge( array( '-1'=>'All' ), $ipr ),
+               . hd_select( arrayMerge( array( '-1'=>'All' ), $ipr ),
                               'item_priority',
                               'size="1" id="priority" class="text" onchange="changeList()"',
                               $priority, true )
@@ -168,11 +172,11 @@ if ($HELPDESK_CONFIG['search_criteria_severity']) {
     $tarr[] = "hi.item_severity=$item_severity";
   }
 
-  if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
+  if (!$req_project_id && !$req_company_id) {
     $selectors[] = "<td align=\"right\"><label for=\"severity\">"
                . $AppUI->_('Severity')
                . ":</label></td><td>"
-               . arraySelect( arrayMerge( array( '-1'=>'All' ), $isv ),
+               . hd_select( arrayMerge( array( '-1'=>'All' ), $isv ),
                               'item_severity',
                               'size="1" id="severity" class="text" onchange="changeList()"',
                                $item_severity, true )
@@ -192,11 +196,11 @@ if ($HELPDESK_CONFIG['search_criteria_call_source']) {
     $tarr[] = "hi.item_source=$item_source";
   }
 
-  if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
+  if (!$req_project_id && !$req_company_id) {
     $selectors[] = "<td align=\"right\" nowrap><label for=\"call_source\">"
                . $AppUI->_('Call Source')
                . ":</label></td><td>"
-               . arraySelect( arrayMerge( array( '-1'=>$AppUI->_('All') ), $ics ),
+               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $ics ),
                               'item_source',
                               'size="1" id="call_source" class="text" onchange="changeList()"',
                               $item_source, true)
@@ -216,11 +220,11 @@ if ($HELPDESK_CONFIG['search_criteria_service']) {
     $tarr[] = 'hi.item_service=' . $quoter->quote((string) $item_service);
   }
 
-  if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
+  if (!$req_project_id && !$req_company_id) {
     $selectors[] = "<td align=\"right\"><label for=\"service\">"
                . $AppUI->_('Service')
                . ":</label></td><td>"
-               . arraySelect( arrayMerge( array( '-1'=>$AppUI->_('All') ), $ios ),
+               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $ios ),
                               'item_service',
                               'size="1" id="service" class="text" onchange="changeList()"',
                               $item_service, true )
@@ -240,11 +244,11 @@ if ($HELPDESK_CONFIG['search_criteria_application']) {
     $tarr[] = 'hi.item_application=' . $quoter->quote((string) $item_application);
   }
 
-  if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
+  if (!$req_project_id && !$req_company_id) {
     $selectors[] = "<td align=\"right\"><label for=\"application\">"
                . $AppUI->_('Application')
                . "</label>:</td><td>"
-               . arraySelect( arrayMerge( array( '-1'=>$AppUI->_('All') ), $iap ),
+               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $iap ),
                               'item_application',
                               'size="1" id="application" class="text" onchange="changeList()"',
                               $item_application, true)
@@ -257,21 +261,21 @@ if ($HELPDESK_CONFIG['search_criteria_company']) {
     $AppUI->setState( 'HelpDeskCompany', $_GET['company'] );
   }
 
-  if (empty($_REQUEST['company_id'])) {
+  if (empty($req_company_id)) {
     $company = $stateInt('HelpDeskCompany');
   } else {
-    $company = (int) $_REQUEST['company_id'];
+    $company = (int) $req_company_id;
   }
 
   if ($company >= 0) {
     $tarr[] = "hi.item_company_id=$company";
   }
 
-  if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
+  if (!$req_project_id && !$req_company_id) {
     $selectors[] = "<td align=\"right\"><label for=\"company\">"
                . $AppUI->_('Company')
                . ":</label></td><td>"
-               . arraySelect( arrayMerge( array( '-1'=>$AppUI->_('All') ), $allowedCompanies ),
+               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $allowedCompanies ),
                               'company',
                               'size="1" id="company" class="text" onchange="changeList()"',
                               $company )
@@ -285,10 +289,10 @@ if ($HELPDESK_CONFIG['search_criteria_project']) {
     $AppUI->setState( 'HelpDeskProject', $_GET['project'] );
   }
 
-  if (empty($_REQUEST['project_id'])) {
+  if (empty($req_project_id)) {
     $project_id = $stateInt('HelpDeskProject');
   } else {
-    $project_id = (int) $_REQUEST['project_id'];
+    $project_id = (int) $req_project_id;
   }
 
   if ($project_id >= 0) {
@@ -302,11 +306,11 @@ if ($HELPDESK_CONFIG['search_criteria_project']) {
   foreach ($projects as $prj_id => $prj_name) {
     $arrayProjects[$prj_id] = $prj_name['project_name'];
   }
-  if (!$_REQUEST['project_id']) {
+  if (!$req_project_id) {
     $selectors[] = "<td align=\"right\"><label for=\"project\">"
                . $AppUI->_('Project')
                . ":</label></td><td>"
-               . arraySelect( arrayMerge( array( '-1'=>'('.$AppUI->_('All').')', '0'=>'('.$AppUI->_('Without Project').')' ), $arrayProjects ),
+               . hd_select( arrayMerge( array( '-1'=>'('.$AppUI->_('All').')', '0'=>'('.$AppUI->_('Without Project').')' ), $arrayProjects ),
                               'project',
                               'size="1" id="project" class="text" onchange="changeList()"',
                               $project_id )
@@ -337,11 +341,11 @@ if ($HELPDESK_CONFIG['search_criteria_assigned_to']) {
   $q->addOrder('contact_first_name');
   $assigned_to_list = $q->loadHashList();
 
-  if (!$_REQUEST['project_id']) {
+  if (!$req_project_id) {
     $selectors[] = "<td align=\"right\" nowrap><label for=\"assigned_to\">"
                . $AppUI->_('Assigned To')
                . ":</label></td><td>"
-               . arraySelect( arrayMerge( array( '-1'=>$AppUI->_('All') ), $assigned_to_list ),
+               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $assigned_to_list ),
                               'assigned_to',
                               'size="1" id="assigned_to" class="text" onchange="changeList()"',
                               $assigned_to )
@@ -369,11 +373,11 @@ if ($HELPDESK_CONFIG['search_criteria_requestor']) {
   $q->addOrder('item_requestor');
   $requestor_list = $q->loadHashList();
 
-  if (!$_REQUEST['project_id']) {
+  if (!$req_project_id) {
     $selectors[] = "<td align=\"right\"><label for=\"requestor\">"
                . $AppUI->_('Requestor')
                . ":</label></td><td>"
-               . arraySelect( arrayMerge( array( '-1'=>$AppUI->_('All') ), $requestor_list ),
+               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $requestor_list ),
                               'requestor',
                               'size="1" id="requestor" class="text" onchange="changeList()"',
                               $requestor )
@@ -425,7 +429,7 @@ $q->setLimit($items_per_page,$offset);
 $rows = $q->loadList();
 
 // Setup the title block
-if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
+if (!$req_project_id && !$req_company_id) {
 #$titleBlock = new CTitleBlock( 'Help Desk', 'helpdesk.png', $m, 'ID_HELP_HELPDESK_IDX' );
 $titleBlock = new w2p_Theme_TitleBlock( 'Help Desk', 'helpdesk.png', $m, 'ID_HELP_HELPDESK_IDX' );
 
@@ -450,7 +454,7 @@ function changeList()
 }
 </script>
 <?php
-  if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
+  if (!$req_project_id && !$req_company_id) {
 ?>
 <table border="0" cellpadding="2" cellspacing="1" class="std" width="100%">
   <form name="filterFrm" action="?index.php" method="get">
@@ -551,13 +555,8 @@ foreach ($rows as $row) {
 
     $s .= $CR . "<td nowrap align=\"center\">";
   if ($row['item_assigned_to']) {
-        $user = new CUser();
-        $user->load($row['item_assigned_to']);
-        $contact = new CContact();
-        $contact->contact_id = $user->user_contact;
-        $contactMethods = $contact->getContactMethods(array('email_primary'));
-        $assigned_email = $contactMethods['email_primary'];
-        $s .= $CR . "<a href=\"mailto:".$assigned_email."\">"
+        $assigned_email = hd_user_email($row['item_assigned_to']);
+        $s .= $CR . "<a href=\"mailto:" . hd_e($assigned_email) . "\">"
               . hd_e($row['assigned_fullname'])
               . "</a>";
   } else {

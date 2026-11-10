@@ -168,7 +168,7 @@ function setDate(frm_name, f_date)
 </tr>
 <tr>
     <td><?php echo $AppUI->_('Assigned to'); ?>:<br />
-      <?php echo arraySelect( arrayMerge( array( 0 => '' ), $users), 'item_assigned_to', 'size="1" class="text" id="iat" onchange="updateStatus(this)"',
+      <?php echo hd_select( arrayMerge( array( 0 => '' ), $users), 'item_assigned_to', 'size="1" class="text" id="iat" onchange="updateStatus(this)"',
                           @$hditem["item_assigned_to"] ); ?>
     </td>
 </tr>

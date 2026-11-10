@@ -33,6 +33,10 @@ $q->addQuery('*');
 $q->addTable('helpdesk_items');
 $q->addWhere('item_id = ' .$item_id);
 $hditem = $q->loadHash();
+if (!is_array($hditem) || !count($hditem)) {
+    // A new item: start from the class defaults.
+    $hditem = get_object_vars(new CHelpDesk());
+}
 
 // Check permissions for this record
 if ($item_id) {
@@ -80,8 +84,9 @@ $q->addTable('users','u');
 $q->addJoin('companies','cp','cn.contact_company=cp.company_id');
 $q->addWhere('u.user_id=' . $AppUI->user_id . ' AND u.user_contact=cn.contact_id ');
 $allowedComp = $q->loadHashList();
+$allowedCompanies = arrayMerge( array( 0 => '' ), getAllowedCompanies() );
 if (!count($allowedComp)) {
-    echo "ERROR: No company found for current user!!<br>";
+    // The user's contact has no company.
     $compId=0;
 } elseif (count($allowedComp)==1) {
     $tmp=array_keys($allowedComp);
@@ -93,11 +98,11 @@ if (!count($allowedComp)) {
     }
     $allowedCompanies = arrayMerge( $allowedCompanies, getAllowedCompanies() );
 } else {
-    echo "ERROR: Multiple companies found for current user!!!<br>";
     $compId=0;
 }
 // Determine whether current user is a client
-if ($compId!=$HELPDESK_CONFIG['the_company']) {
+$is_client = ($compId != $HELPDESK_CONFIG['the_company']);
+if ($is_client) {
     $client_disable=' disabled ';
 } else {
     $client_disable=' ';
@@ -131,6 +136,7 @@ if ($item_id) {
     $q->addOrder('contact_last_name, contact_first_name');
     $watchers = $q->loadHashList();
 } else { // for a new item, check default
+    $watchers = array();
     if ($HELPDESK_CONFIG['default_watcher'] && $HELPDESK_CONFIG['default_watcher_list']) {
         $watchers = explode(',',$HELPDESK_CONFIG['default_watcher_list']);
     }
@@ -448,7 +454,7 @@ function setDate(frm_name, f_date)
     <tr>
       <td align="right" valign="top"><label for="iat"><?php echo $AppUI->_('Assigned To'); ?>:</label></td>
       <td><?php
-            echo arraySelect( arrayMerge( array( 0 => '' ), $users), 'item_assigned_to', 'size="1" class="text" id="iat" ' . $client_disable . ' onchange="updateStatus(this)"', @$hditem["item_assigned_to"] );
+            echo hd_select( arrayMerge( array( 0 => '' ), $users), 'item_assigned_to', 'size="1" class="text" id="iat" ' . $client_disable . ' onchange="updateStatus(this)"', @$hditem["item_assigned_to"] );
         ?></td>
     </tr>
 
@@ -549,7 +555,7 @@ function setDate(frm_name, f_date)
     <tr>
       <td align="right"><label for="iap"><?php echo $AppUI->_('Hours Worked'); ?>:</label></td>
       <td>
-         <input type="text" style="text-align:right" class="text" name="task_log_hours" id="task_log_hours" value="<?php echo $log->task_log_hours; ?>" maxlength="8" size="4" />
+         <input type="text" style="text-align:right" class="text" name="task_log_hours" id="task_log_hours" value="0" maxlength="8" size="4" />
       </td>
     </tr>
     </table>

@@ -6,6 +6,7 @@ if (!defined('W2P_BASE_DIR')) {
 include_once 'helpdesk.functions.php';
 
 global $AppUI, $HELPDESK_CONFIG;
+$CR = "\n";
 
 $q = new w2p_Database_Query;
 $q->addQuery('helpdesk_items.*, CONCAT(co.contact_first_name,\' \',co.contact_last_name) assigned_fullname,

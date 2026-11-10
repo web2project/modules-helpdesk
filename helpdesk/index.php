@@ -60,7 +60,7 @@ $q->addQuery('COUNT(DISTINCT(item_id))');
 $q->addTable('helpdesk_items');
 $q->addJoin('helpdesk_item_status','his','helpdesk_items.item_id = his.status_item_id');
 $q->addWhere('item_status = 1 AND status_code = 0 ');
-$q->addWhere($item_perms . ' AND (TO_DAYS(NOW()) - TO_DAYS(status_date) = 0)');
+$q->addWhere($item_perms . ' AND (TO_DAYS(UTC_TIMESTAMP()) - TO_DAYS(status_date) = 0)');
 $numopened = $q->loadResult ();
 
 $q = new w2p_Database_Query;
@@ -68,7 +68,7 @@ $q->addQuery('COUNT(DISTINCT(item_id))');
 $q->addTable('helpdesk_items');
 $q->addJoin('helpdesk_item_status','his','helpdesk_items.item_id = his.status_item_id');
 $q->addWhere('item_status = 2 AND status_code = 11 ');
-$q->addWhere($item_perms . ' AND (TO_DAYS(NOW()) - TO_DAYS(status_date) = 0)');
+$q->addWhere($item_perms . ' AND (TO_DAYS(UTC_TIMESTAMP()) - TO_DAYS(status_date) = 0)');
 $numclosed = $q->loadResult();
 
 ?>

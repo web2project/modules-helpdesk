@@ -160,7 +160,9 @@ if ($do_task_log) { // called from HD task log
         }
 
         if (!$hditem->store()) {
-            $AppUI->setMsg( $msg, UI_MSG_ERROR );
+            $errors = array_filter($hditem->getError());
+            $AppUI->setMsg( $errors ? $errors : 'Access Denied', UI_MSG_ERROR, true );
+            $AppUI->redirect('m=helpdesk' . ($item_id ? '&a=view&item_id=' . $item_id : ''));
         } else {
             if ($new_item) {
                 // new item creation

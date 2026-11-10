@@ -93,7 +93,8 @@ class CHelpDesk extends w2p_Core_BaseObject
         $errorMsgArray = $this->check();
 
         if (count($errorMsgArray) > 0) {
-            return $errorMsgArray;
+            $this->_error = $errorMsgArray;
+            return false;
         }
 
         $this->item_summary = strip_tags($this->item_summary);
@@ -140,25 +141,13 @@ class CHelpDesk extends w2p_Core_BaseObject
          *   included. Review one fo the core core classes - like CLink - for
          *   the standard structure.
          */
-        $stored = false;
-
         $q = $this->_getQuery();
         $this->item_modified  = $q->dbfnNowWithTZ();
-        if ($this->item_id) {
-            if (($msg = parent::store($updateNulls))) {
-                return $msg;
-            }
-            $stored = true;
-        }
-        if (0 == $this->item_id) {
+        if (0 == (int) $this->item_id) {
             $this->item_created   = $q->dbfnNowWithTZ();
-            if (($msg = parent::store($updateNulls))) {
-                return $msg;
-            }
-            $stored = true;
         }
 
-        return $stored;
+        return (bool) parent::store($updateNulls);
     }
 
     public function lookup_contact($contact_id)
@@ -264,7 +253,7 @@ class CHelpDesk extends w2p_Core_BaseObject
 
         // Use subject and header from config.php
         $subject = $HELPDESK_CONFIG['email_subject']."---".$this->_AppUI->_('Item')."#{$this->item_id} ";
-        $body .= $HELPDESK_CONFIG['email_header'] . "\n";
+        $body = $HELPDESK_CONFIG['email_header'] . "\n";
         $body .= $this->_AppUI->_('Item') . "  : " . $this->item_id . "\n";
         $body .= $this->_AppUI->_('Subject') . "  : " . $this->item_title."\n";
         $body .= $this->_AppUI->_('Requestor') . "  : " . $this->item_requestor . "\n";
@@ -314,7 +303,7 @@ class CHelpDesk extends w2p_Core_BaseObject
             $email = $HELPDESK_CONFIG['notify_email_address'];
             }
           // Mail it
-            $mail->Subject($subject, $locale_char_set);
+            $mail->Subject($subject, isset( $GLOBALS['locale_char_set']) ? $GLOBALS['locale_char_set'] : "");
           $mail->From($email);
           $mail->To($assigned_to_email);
           $mail->Body($body, isset( $GLOBALS['locale_char_set']) ? $GLOBALS['locale_char_set'] : "");
