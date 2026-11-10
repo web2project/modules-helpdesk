@@ -32,7 +32,8 @@ $q->addOrder('h.status_date');
 // Pagination
 $status_log_items_per_page = $HELPDESK_CONFIG['status_log_items_per_page'];
 // Figure out number of total results, but do not retrieve
-$total_logs = db_num_rows($q->exec());
+$rs = $q->exec();
+$total_logs = $rs ? $rs->RecordCount() : 0;
 // Now lets do the offset
 $offset = $page * $status_log_items_per_page;
 $q->setLimit($status_log_items_per_page,$offset);

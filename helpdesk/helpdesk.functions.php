@@ -424,8 +424,10 @@ function doWatchers($list, $hditem, $notify_all) {//KZHAO 8-7-2006
     $current_users = array_keys($current_users);
 
     # Delete the existing watchers as the list might have changed
-    $sql = "DELETE FROM helpdesk_item_watchers WHERE item_id=" . $hditem->item_id;
-    db_exec($sql);
+    $q = new w2p_Database_Query;
+    $q->setDelete('helpdesk_item_watchers');
+    $q->addWhere('item_id = ' . (int) $hditem->item_id);
+    $q->exec();
 
     if (!$del) {
         if ($list) {
@@ -448,8 +450,12 @@ function doWatchers($list, $hditem, $notify_all) {//KZHAO 8-7-2006
                     $hditem->notifymsg(NEW_WATCHER_LOG, '', $email_list);
                 }
 
-                $sql = "INSERT INTO helpdesk_item_watchers VALUES(". $hditem->item_id . "," . $watcher . ",'Y')";
-                db_exec($sql);
+                $q = new w2p_Database_Query;
+                $q->addTable('helpdesk_item_watchers');
+                $q->addInsert('item_id', (int) $hditem->item_id);
+                $q->addInsert('user_id', (int) $watcher);
+                $q->addInsert('notify', 'Y');
+                $q->exec();
             }
         }
     }

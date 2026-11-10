@@ -179,25 +179,25 @@ class CHelpDesk extends w2p_Core_BaseObject
         $q->setDelete($this->_tbl);
         $q->addWhere("$this->_tbl_key = '".$this->$k."'");
         if (!$q->exec()) {
-            $result = db_error();
+            $result = $this->_AppUI->_('Delete failed') . ': ' . $this->_tbl . ' ';
         }
         $q->clear();
         $q->setDelete('helpdesk_item_status');
         $q->addWhere("status_item_id = '".$this->item_id."'");
         if (!$q->exec()) {
-            $result .= db_error();
+            $result .= $this->_AppUI->_('Delete failed') . ': helpdesk_item_status ';
         }
         $q->clear();
         $q->setDelete('helpdesk_item_watchers');
         $q->addWhere("item_id = '".$this->item_id."'");
         if (!$q->exec()) {
-            $result .= db_error();
+            $result .= $this->_AppUI->_('Delete failed') . ': helpdesk_item_watchers ';
         }
         $q->clear();
         $q->setDelete('task_log');
         $q->addWhere("task_log_help_desk_id = '".$this->item_id."'");
         if (!$q->exec()) {
-            $result .= db_error();
+            $result .= $this->_AppUI->_('Delete failed') . ': task_log ';
         }
         $q->clear();
 
@@ -489,13 +489,14 @@ class CHelpDesk extends w2p_Core_BaseObject
         } else {
             $comment=$commentfrom;
         }
-        $sql = "
-            INSERT INTO helpdesk_item_status
-            (status_item_id,status_code,status_date,status_modified_by,status_comment)
-            VALUES('{$this->item_id}','{$audit_code}',NOW(),'{$this->_AppUI->user_id}','$comment')";
-        db_exec($sql);
-
-        if (db_error()) {
+        $q = $this->_getQuery();
+        $q->addTable('helpdesk_item_status');
+        $q->addInsert('status_item_id', (int) $this->item_id);
+        $q->addInsert('status_code', (int) $audit_code);
+        $q->addInsert('status_date', 'NOW()', false, true);
+        $q->addInsert('status_modified_by', (int) $this->_AppUI->user_id);
+        $q->addInsert('status_comment', $comment);
+        if (!$q->exec()) {
             return false;
         }
 

@@ -29,11 +29,7 @@ $q->addOrder('pr.project_short_name');
 $obj->setAllowedSQL($AppUI->user_id, $q);
 
 $project_list=array("0"=> $AppUI->_("All", UI_OUTPUT_RAW) );
-$ptrc = $q->exec();
-$nums = db_num_rows($ptrc);
-echo db_error();
-for ($x=0; $x < $nums; $x++) {
-        $row = db_fetch_assoc( $ptrc );
+foreach ($q->loadList() as $row) {
         if ($row["project_id"] == $project_id)
             $display_project_name='('.$row["project_short_name"].') '.$row["project_name"];
         $project_list[$row["project_id"]] = '('.$row["project_short_name"].') '.$row["project_name"];

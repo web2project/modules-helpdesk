@@ -29,8 +29,7 @@ class CSetupHelpDesk extends w2p_System_Setup
     public function install()
     {
         $success = true;
-        $bulk_sql[] = "
-            CREATE TABLE helpdesk_items (
+        $bulk_sql['helpdesk_items'] = "(
             `item_id` int(11) unsigned NOT NULL auto_increment,
             `item_title` varchar(64) NOT NULL default '',
             `item_summary` text,
@@ -60,8 +59,7 @@ class CSetupHelpDesk extends w2p_System_Setup
             PRIMARY KEY (item_id)
             ) ENGINE=MyISAM";
 
-        $bulk_sql[] = "
-            CREATE TABLE `helpdesk_item_status` (
+        $bulk_sql['helpdesk_item_status'] = "(
             `status_id` int NOT NULL AUTO_INCREMENT,
             `status_item_id` int NOT NULL,
             `status_code` tinyint NOT NULL,
@@ -71,28 +69,29 @@ class CSetupHelpDesk extends w2p_System_Setup
             PRIMARY KEY (`status_id`)
             ) ENGINE=MyISAM";
 
-        $bulk_sql[] = "
-            CREATE TABLE helpdesk_item_watchers (
+        $bulk_sql['helpdesk_item_watchers'] = "(
             `item_id` int(11) NOT NULL default '0',
             `user_id` int(11) NOT NULL default '0',
             `notify` char(1) NOT NULL default ''
             ) ENGINE=MyISAM ";
 
-        $bulk_sql[] = "
-            ALTER TABLE `files` ADD COLUMN `file_helpdesk_item` int(11) DEFAULT 0";
+        $bulk_sql[] = array('files', "COLUMN `file_helpdesk_item` int(11) DEFAULT 0");
 
-        $bulk_sql[] = "
-            ALTER TABLE `task_log` ADD `task_log_help_desk_id` int(11) NOT NULL default '0' AFTER `task_log_task`";
-
-        foreach ($bulk_sql as $s) {
-            try {
-                db_exec($s);
-            } catch (Exception $exc) {
-                //do nothing
-            }
-        }
+        $bulk_sql[] = array('task_log', "`task_log_help_desk_id` int(11) NOT NULL default '0' AFTER `task_log_task`");
 
         $q = $this->_getQuery();
+        foreach ($bulk_sql as $table => $definition) {
+            $q->clear();
+            if (is_int($table)) {
+                $q->alterTable($definition[0]);
+                $q->createDefinition($definition[1]);
+            } else {
+                $q->createTable($table);
+                $q->createDefinition($definition);
+            }
+            $q->exec();
+        }
+
         $i = 0;
         $priorities = array('Not Specified', 'Low', 'Normal', 'High');
         foreach ($priorities as $priority) {
@@ -196,18 +195,17 @@ class CSetupHelpDesk extends w2p_System_Setup
     {
         $success = true;
 
-        $bulk_sql[] = "DROP TABLE helpdesk_items";
-        $bulk_sql[] = "DROP TABLE helpdesk_item_status";
-        $bulk_sql[] = "DROP TABLE helpdesk_item_watchers";
-        $bulk_sql[] = "ALTER TABLE `task_log` DROP COLUMN `task_log_help_desk_id`";
-        $bulk_sql[] = "ALTER TABLE `files` DROP COLUMN `file_helpdesk_item`";
-
-        foreach ($bulk_sql as $s) {
-            try {
-                db_exec($s);
-            } catch (Exception $exc) {
-                //do nothing
-            }
+        $q = $this->_getQuery();
+        foreach (array('helpdesk_items', 'helpdesk_item_status', 'helpdesk_item_watchers') as $table) {
+            $q->clear();
+            $q->dropTable($table);
+            $q->exec();
+        }
+        foreach (array('task_log' => 'task_log_help_desk_id', 'files' => 'file_helpdesk_item') as $table => $column) {
+            $q->clear();
+            $q->alterTable($table);
+            $q->createDefinition(array(array('action' => 'DROP', 'type' => 'COLUMN', 'spec' => $column)));
+            $q->exec();
         }
 
         $q = new w2p_Database_Query;
@@ -216,18 +214,14 @@ class CSetupHelpDesk extends w2p_System_Setup
         $q->addWhere('syskey_name = \'HelpDeskList\'');
         $id = (int) $q->loadResult();
 
-        unset($bulk_sql);
-
-        $bulk_sql[] = "DELETE FROM syskeys WHERE syskey_id = $id";
-        $bulk_sql[] = "DELETE FROM sysvals WHERE sysval_key_id = $id";
-
-        foreach ($bulk_sql as $s) {
-            try {
-                db_exec($s);
-            } catch (Exception $exc) {
-                //do nothing
-            }
-        }
+        $q->clear();
+        $q->setDelete('syskeys');
+        $q->addWhere('syskey_id = ' . $id);
+        $q->exec();
+        $q->clear();
+        $q->setDelete('sysvals');
+        $q->addWhere('sysval_key_id = ' . $id);
+        $q->exec();
 
         $q = new w2p_Database_Query;
         $q->setDelete('modules');
@@ -253,13 +247,12 @@ class CSetupHelpDesk extends w2p_System_Setup
                     `user_id` int(11) NOT NULL default '0',
                     `notify` char(1) NOT NULL default ''
                     ) TYPE=MyISAM";
-                db_exec($sql);
-                if (db_error()) {
+                if (!$this->_execSql($sql)) {
                     return false;
                 }
             case 0.31:
                 $sql = "ALTER TABLE files ADD COLUMN file_helpdesk_item int(11) DEFAULT 0;";
-                db_exec($sql);
+                $this->_execSql($sql);
                 $sql = "
                     ALTER TABLE `helpdesk_items`
                     CHANGE `item_os` `item_service` varchar(48) NOT NULL default '',
@@ -267,24 +260,22 @@ class CSetupHelpDesk extends w2p_System_Setup
                     ADD `item_deadline` datetime default NULL,
                     ADD `item_task_id` int(11) default '0'";
 
-                db_exec($sql);
-                if (db_error()) {
+                if (!$this->_execSql($sql)) {
                     return false;
                 }
 
                 $sql = "SELECT `item_id` FROM helpdesk_items";
-                $rows = db_loadList( $sql );
+                $rows = $this->_loadSql($sql);
                 $sql = '';
                 foreach ($rows as $row) {
                     $sql = "SELECT MAX(status_date) status_date FROM helpdesk_item_status WHERE status_item_id =".$row['item_id'];
-                    $sdrow = db_loadList( $sql );
+                    $sdrow = $this->_loadSql($sql);
 
                     $sql = '';
                     $sql = "UPDATE `helpdesk_items`
                     SET `item_updated`='".$sdrow[0]['status_date']."'
                     WHERE `item_id`=".$row['item_id'];
-                    db_exec($sql);
-                    if (db_error()) {
+                    if (!$this->_execSql($sql)) {
                         return false;
                     }
                 }
@@ -300,16 +291,14 @@ class CSetupHelpDesk extends w2p_System_Setup
                 $sql = "ALTER TABLE `helpdesk_items`
                 CHANGE `item_os` `item_service` varchar(48) NOT NULL default '',
                 ADD `item_task_id` int(11) default '0'";
-                db_exec($sql);
-                if (db_error()) {
+                if (!$this->_execSql($sql)) {
                     return false;
                 }
                 break;
             case 0.8:
                 $sql = "UPDATE `modules` SET `mod_main_class` = 'CHelpDesk'
                     WHERE `mod_main_class` = 'CHelpDeskItem";
-                db_exec($sql);
-                if (db_error()) {
+                if (!$this->_execSql($sql)) {
                     return false;
                 }
                 break;
@@ -321,6 +310,34 @@ class CSetupHelpDesk extends w2p_System_Setup
         $perms = $AppUI->acl();
 
         return $perms->registerModule('Help Desk', 'helpdesk');
+    }
+
+    /**
+     * Run one raw SQL statement from the upgrade steps.
+     *
+     * @param string $sql
+     * @return bool
+     */
+    private function _execSql($sql)
+    {
+        global $db;
+
+        return (bool) $db->Execute($sql);
+    }
+
+    /**
+     * Load the rows of one raw SQL query from the upgrade steps.
+     *
+     * @param string $sql
+     * @return array
+     */
+    private function _loadSql($sql)
+    {
+        global $db;
+
+        $rows = $db->GetAll($sql);
+
+        return is_array($rows) ? $rows : array();
     }
 
     public function configure()

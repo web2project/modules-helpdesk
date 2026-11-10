@@ -39,7 +39,6 @@ $q->addQuery('billingcode_id, billingcode_name');
 
 $task_log_costcodes[0] = $AppUI->_('None');
 $rows = $q->loadList();
-echo db_error();
 $nums = 0;
 if ($rows) {
 	$nums = count($rows);
@@ -200,8 +199,6 @@ if ($do_report) {
 
   $q->addOrder('task_log_date');
   $logs = $q->loadList();
-
-	echo db_error();
 ?>
 	<table cellspacing="1" cellpadding="4" border="0" class="tbl">
 	<tr>
@@ -298,7 +295,6 @@ if ($do_report) {
 		} else {
 			$pname = 'All Companies and All Projects';
 		}
-		echo db_error();
 
 		if ($company_id) {
 			$q = new w2p_Database_Query;
@@ -309,7 +305,6 @@ if ($do_report) {
 		} else {
 			$cname = 'All Companies and All Projects';
 		}
-		echo db_error();
 
 		if ($log_userfilter) {
 			$q = new w2p_Database_Query;
@@ -321,7 +316,6 @@ if ($do_report) {
 		} else {
 			$uname = 'All Users';
 		}
-		echo db_error();
 
 		$font_dir = w2PgetConfig('root_dir') . '/lib/ezpdf/fonts';
 		$temp_dir = w2PgetConfig('root_dir') . '/files/temp';

@@ -178,7 +178,7 @@ if ($do_report) {
     $q->addWhere(implode(" AND ", $allowedTasks));
 	}
 	$q->addOrder('hi.item_id');
-	$Task_List = $q->exec();
+	$Task_List = $q->loadList();
 
 	if (function_exists('styleRenderBoxBottom')) {
 		echo $AppUI->getTheme()->styleRenderBoxBottom();
@@ -213,7 +213,7 @@ if ($do_report) {
 		"<b>".$AppUI->_('Status')."</b>",
 		"<b>".$AppUI->_('Priority')."</b>",
 	);
-	while ($Tasks = db_fetch_assoc($Task_List)){
+	foreach ($Task_List as $Tasks) {
 		$log_date = new w2p_Utilities_Date( $Tasks['item_created'] );
     $q = new w2p_Database_Query;
     $q->addQuery('TRIM(SUBSTRING_INDEX(SUBSTRING(sysval_value, LOCATE(\''.
@@ -260,9 +260,9 @@ if ($do_report) {
       $q->addWhere('ru.user_id = tl.task_log_creator');
       $q->addWhere('rc.contact_id = ru.user_contact');
       $q->addOrder('tl.task_log_id');
-  		$Task_Log_Query = $q->exec();
+  		$Task_Log_Query = $q->loadList();
   		$Row_Count = 1;
-      while ($Task_Log = db_fetch_assoc($Task_Log_Query)){
+      foreach ($Task_Log_Query as $Task_Log) {
     		$log_date = new w2p_Utilities_Date( $Task_Log['task_log_date'] );
     		$str =  "<tr valign=\"top\">";
   	  	$str .= "<td align=\"right\">".$Tasks['item_id']."/".$Row_Count."</td>";
