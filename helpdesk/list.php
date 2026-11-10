@@ -395,7 +395,8 @@ if ($orderdesc) {
 $items_per_page = w2PgetConfig('page_size', 50);
 
 // Figure out number of total results, but do not retrieve
-$total_results = w2p_Database_Connection::num_rows($q->exec());
+$rs = $q->exec();
+$total_results = $rs ? $rs->RecordCount() : 0;
 
 
 // Figure out the offset
