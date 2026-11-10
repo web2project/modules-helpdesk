@@ -16,7 +16,6 @@ if (!$perms->checkModule('task_log', 'view')) {
 }
 $do_report = w2PgetParam($_GET, 'do_report', 0);
 $log_all = w2PgetParam($_GET, 'log_all', 0);
-$log_pdf = w2PgetParam($_GET, 'log_pdf', 0);
 $log_ignore = w2PgetParam($_GET, 'log_ignore', 0);
 $log_userfilter = w2PgetParam($_GET, 'log_userfilter', '0');
 
@@ -76,9 +75,7 @@ function setDate( frm_name, f_date ) {
 <input type="hidden" name="report_type" value="<?php echo $report_type; ?>" />
 
 <?php
-if (function_exists('styleRenderBoxTop')) {
-	echo styleRenderBoxTop();
-}
+echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
 <table cellspacing="0" cellpadding="4" border="0" width="100%" class="std">
 
@@ -132,12 +129,6 @@ if (function_exists('styleRenderBoxTop')) {
 	</td>
 
 	<td nowrap="nowrap">
-		<input type="checkbox" name="log_pdf" <?php if ($log_pdf)
-	echo "checked" ?> />
-		<?php echo $AppUI->_('Make PDF'); ?>
-	</td>
-
-	<td nowrap="nowrap">
 		<input type="checkbox" name="log_ignore" />
 		<?php echo $AppUI->_('Ignore 0 hours'); ?>
 	</td>
@@ -153,13 +144,9 @@ if (function_exists('styleRenderBoxTop')) {
 <?php
 if ($do_report) {
 
-	if (function_exists('styleRenderBoxBottom')) {
-		echo $AppUI->getTheme()->styleRenderBoxBottom();
-	}
+	echo $AppUI->getTheme()->styleRenderBoxBottom();
 	echo '<br />';
-	if (function_exists('styleRenderBoxTop')) {
-		echo styleRenderBoxTop();
-	}
+	echo $AppUI->getTheme()->styleRenderBoxTop();
 
   $q = new w2p_Database_Query;
   $q->addTable('task_log','t');
@@ -215,24 +202,12 @@ if ($do_report) {
 <?php
 	$hours = 0.00;
 	$tamount = 0.00;
-	$pdfdata = array();
 
         foreach ($logs as $log) {
 		$date = new w2p_Utilities_Date( $log['task_log_date'] );
 		$hours += $log['task_log_hours'];
 		$tamount += $log['amount'];
 
-		$pdfdata[] = array(
-			$date->format( $df ),
-			$log['creator'],
-			$log['item_id'],
-			$log['task_log_name'],
-			$log['task_log_description'],
-			$task_log_costcodes[$log['task_log_costcode']],
-			sprintf( "%.2f", $log['task_log_hours'] ),
-			sprintf( "%.2f", $log['billingcode_value'] ),
-			sprintf( "%.2f", $log['amount'] ),
-		);
 ?>
 	<tr>
 		<td><?php echo $date->format( $df );?></td>
@@ -264,17 +239,6 @@ if ($do_report) {
 	</tr>
 <?php
 	}
-	$pdfdata[] = array(
-		'',
-		'',
-		'',
-		'',
-		'',
-		$AppUI->_('Report Totals').':',
-		sprintf( "%.2f", $hours ),
-		'',
-		sprintf( "%.2f", $tamount ),
-	);
 ?>
 	<tr>
 		<td align="right" colspan="6"><?php echo $AppUI->_('Report Totals');?>:</td>
@@ -284,118 +248,4 @@ if ($do_report) {
 	</tr>
 	</table>
 <?php
-	if ($log_pdf) {
-	// make the PDF file
-		if ($project_id) {
-			$q = new w2p_Database_Query;
-			$q->addTable('projects');
-			$q->addQuery('project_name');
-			$q->addWhere('project_id=' . (int)$project_id);
-			$pname = 'Project: ' . $q->loadResult();
-		} else {
-			$pname = 'All Companies and All Projects';
-		}
-
-		if ($company_id) {
-			$q = new w2p_Database_Query;
-			$q->addTable('companies');
-			$q->addQuery('company_name');
-			$q->addWhere('company_id=' . (int)$company_id);
-			$cname = 'Company: ' . $q->loadResult();
-		} else {
-			$cname = 'All Companies and All Projects';
-		}
-
-		if ($log_userfilter) {
-			$q = new w2p_Database_Query;
-			$q->addTable('contacts');
-			$q->addQuery('CONCAT(contact_first_name, \' \', contact_last_name)');
-			$q->addJoin('users', '', 'user_contact = contact_id', 'inner');
-			$q->addWhere('user_id =' . (int)$log_userfilter);
-			$uname = 'User: ' . $q->loadResult();
-		} else {
-			$uname = 'All Users';
-		}
-
-		$font_dir = w2PgetConfig('root_dir') . '/lib/ezpdf/fonts';
-		$temp_dir = w2PgetConfig('root_dir') . '/files/temp';
-		$base_url = w2PgetConfig('base_url');
-		require ($AppUI->getLibraryClass('ezpdf/class.ezpdf'));
-
-		$pdf = new Cezpdf();
-		$pdf->ezSetCmMargins(1, 2, 1.5, 1.5);
-		$pdf->selectFont($font_dir . '/Helvetica.afm');
-
-		$pdf->ezText(w2PgetConfig('company_name'), 12);
-
-		$date = new w2p_Utilities_Date();
-		$pdf->ezText("\n" . $date->format($df), 8);
-
-		$pdf->selectFont($font_dir . '/Helvetica-Bold.afm');
-		$pdf->ezText("\n" . $AppUI->_('Task Log Report'), 12);
-
-		if ($company_id) {
-			$pdf->ezText($cname, 10);
-		} else {
-			$pdf->ezText($pname, 10);
-		}
-		$pdf->ezText($uname, 10);
-
-		if ($log_all) {
-			$pdf->ezText( "All Helpdesk task log entries", 9 );
-		} else {
-			$pdf->ezText( "Helpdesk task log entries from ".$start_date->format( $df ).' to '.$end_date->format( $df ), 9 );
-		}
-		$pdf->ezText( "\n\n" );
-
-		$title = 'Helpdesk Task Logs';
-
-	        $pdfheaders = array(
-        		$AppUI->_('Date',UI_OUTPUT_JS),
-        		$AppUI->_('Creator',UI_OUTPUT_JS),
-		        $AppUI->_('Item',UI_OUTPUT_JS),
-        		$AppUI->_('Summary',UI_OUTPUT_JS),
-        		$AppUI->_('Description',UI_OUTPUT_JS),
-	        	$AppUI->_('Cost Code',UI_OUTPUT_JS),
-        		$AppUI->_('Hours',UI_OUTPUT_JS),
-        		$AppUI->_('Cost',UI_OUTPUT_JS),
-        		$AppUI->_('Amount',UI_OUTPUT_JS)
-        	);
-
-		$options = array(
-			'showLines' => 1,
-			'fontSize' => 7,
-			'rowGap' => 1,
-			'colGap' => 1,
-			'xPos' => 50,
-			'xOrientation' => 'right',
-			'width'=>'500',
-			'cols'=>array(
-					0=>array('justification'=>'center','width'=>45),
-					1=>array('justification'=>'left','width'=>65),
-					2=>array('justification'=>'center','width'=>25),
-					3=>array('justification'=>'left','width'=>95),
-					4=>array('justification'=>'left','width'=>95),
-					5=>array('justification'=>'center','width'=>50),
-					6=>array('justification'=>'right','width'=>35),
-					7=>array('justification'=>'right','width'=>35),
-					8=>array('justification'=>'right','width'=>50)
-        	)
-		);
-
-		$pdf->ezTable( $pdfdata, $pdfheaders, $title, $options );
-
-		if ($fp = fopen( "$temp_dir/temp$AppUI->user_id.pdf", 'wb' )) {
-			fwrite( $fp, $pdf->ezOutput() );
-			fclose( $fp );
-			echo "<a href=\"$base_url/files/temp/temp$AppUI->user_id.pdf\" target=\"pdf\">";
-			echo $AppUI->_( "View PDF File" );
-			echo "</a>";
-		} else {
-			echo "Could not open file to save PDF.  ";
-			if (!is_writable( $temp_dir )) {
-				"The files/temp directory is not writable.  Check your file system permissions.";
-			}
-		}
-	}
 }

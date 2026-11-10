@@ -12,7 +12,6 @@ $AppUI->loadCalendarJS();
 
 $do_report = w2PgetParam($_POST, 'do_report', 0);
 $log_all = w2PgetParam($_POST, 'log_all', 0);
-$log_pdf = w2PgetParam($_POST, 'log_pdf', 0);
 $log_ignore = w2PgetParam($_POST, 'log_ignore', 0);
 $days = w2PgetParam($_POST, 'days', 30);
 
@@ -86,9 +85,7 @@ function setDate( frm_name, f_date ) {
   <input type="hidden" name="project_id" value="<?php echo $project_id;?>" />
   <input type="hidden" name="report_type" value="<?php echo $report_type;?>" />
 <?php
-if (function_exists('styleRenderBoxTop')) {
-	echo styleRenderBoxTop();
-}
+echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
 <table cellspacing="0" cellpadding="4" border="0" width="100%" class="std">
 
@@ -130,11 +127,6 @@ if (function_exists('styleRenderBoxTop')) {
 		<input type="checkbox" name="log_all" id="log_all" <?php if ($log_all)
 	echo 'checked="checked"' ?> />
 		<label for="log_all"><?php echo $AppUI->_('Log All'); ?></label>
-	</td>
-	<td nowrap="nowrap">
-		<input type="checkbox" name="log_pdf" id="log_pdf" <?php if ($log_pdf)
-	echo 'checked="checked"' ?> />
-		<label for="log_pdf"><?php echo $AppUI->_('Make PDF'); ?></label>
 	</td>
 
 	<td align="right" width="50%" nowrap="nowrap">
@@ -180,13 +172,9 @@ if ($do_report) {
 	$q->addOrder('hi.item_id');
 	$Task_List = $q->loadList();
 
-	if (function_exists('styleRenderBoxBottom')) {
-		echo $AppUI->getTheme()->styleRenderBoxBottom();
-	}
+	echo $AppUI->getTheme()->styleRenderBoxBottom();
 	echo '<br />';
-	if (function_exists('styleRenderBoxTop')) {
-		echo styleRenderBoxTop();
-	}
+	echo $AppUI->getTheme()->styleRenderBoxTop();
 
 	echo "Call Log entries for ticket created from " . $start_date->format( $df ) . ' to ' . $end_date->format( $df ), 9 ;
 
@@ -202,17 +190,6 @@ if ($do_report) {
 	  echo "<th>Priority</th>";
   echo "</tr>";
 
-	$pdfdata = array();
-	$columns = array(
-		"<b>".$AppUI->_('Number')."</b>",
-		"<b>".$AppUI->_('Created On')."</b>",
-		"<b>".$AppUI->_('Created By')."</b>",
-		"<b>".$AppUI->_('Title')."</b>",
-		"<b>".$AppUI->_('Summary')."</b>",
-		"<b>".$AppUI->_('Assigned To')."</b>",
-		"<b>".$AppUI->_('Status')."</b>",
-		"<b>".$AppUI->_('Priority')."</b>",
-	);
 	foreach ($Task_List as $Tasks) {
 		$log_date = new w2p_Utilities_Date( $Tasks['item_created'] );
     $q = new w2p_Database_Query;
@@ -240,16 +217,6 @@ if ($do_report) {
   		$str .= "</tr>";
   		echo $str;
 
-  		$pdfdata[] = array(
-  			$Tasks['item_id'],
-  			$log_date->format( $df ),
-  			$Tasks['requested_by'],
-  			$Tasks['item_title'],
-  			$Tasks['item_summary'],
-  			$Tasks['assigned_to'],
-  			$Log_Status['item_status_desc'],
-  			$Log_Priority['item_priority_desc'],
-  		);
 
       $q = new w2p_Database_Query;
       $q->addQuery('tl.task_log_date, tl.task_log_description, concat(rc.contact_first_name, " ", rc.contact_last_name) created_by');
@@ -276,90 +243,12 @@ if ($do_report) {
   	  	$str .= "</tr>";
     		echo $str;
 
-    		$pdfdata[] = array(
-  	  		$Tasks['item_id']."/".$Row_Count,
-    			$log_date->format( $df ),
-  	  		$Task_Log['created_by'],
-    			"",
-  	  		$Task_Log['task_log_description'],
-    			"",
-  	  		"",
-  		  	"",
-    		);
     		$Row_Count++;
   		} // while LOG
 		} // if !Closed
 	} //while Task
 
 	echo "</table>";
-if ($log_pdf) {
-	// make the PDF file
-    $q = new w2p_Database_Query;
-    $q->addTable('projects');
-    $q->addQuery('project_name');
-		$q->addWhere('project_id=' . (int)$project_id);
-    $pname = $q->loadResult();
-
-		$font_dir = W2P_BASE_DIR . '/lib/ezpdf/fonts';
-		$temp_dir = W2P_BASE_DIR . '/files/temp';
-		$base_url  = w2PgetConfig( 'base_url' );
-
-		require ($AppUI->getLibraryClass('ezpdf/class.ezpdf'));
-
-		$pdf = new Cezpdf($paper = 'A4', $orientation = 'landscape');
-		$pdf->ezSetCmMargins(1, 2, 1.5, 1.5);
-		$pdf->selectFont($font_dir . '/Helvetica.afm');
-
-		$pdf->ezText(w2PgetConfig('company_name'), 12);
-
-		$date = new w2p_Utilities_Date();
-		$pdf->ezText("\n" . $date->format($df), 8);
-
-		$pdf->selectFont( "$font_dir/Helvetica-Bold.afm" );
-		$pdf->ezText( "\n" . $AppUI->_('Helpdesk Report'), 12 );
-		if ($project_id != 0) {
-			$pdf->ezText($pname, 15);
-		}
-		if ($log_all) {
-			$pdf->ezText( "All open entries", 9 );
-		} else {
-			$pdf->ezText( "Call Log entries for ticket created from ".$start_date->format( $df ).' to '.$end_date->format( $df ), 9 );
-		}
-		$pdf->ezText( "\n" );
-		$pdf->selectFont( "$font_dir/Helvetica.afm" );
-		$title = null;
-		$options = array(
-			'showLines' => 2,
-			'showHeadings' => 1,
-			'fontSize' => 9,
-			'rowGap' => 4,
-			'colGap' => 5,
-			'xPos' => 50,
-			'xOrientation' => 'right',
-			'width'=>'750',
-			'shaded'=> 0,
-			'cols'=>array(0=>array('justification'=>'right','width'=>150),
-					2=>array('justification'=>'left','width'=>95),
-					3=>array('justification'=>'center','width'=>75),
-					4=>array('justification'=>'center','width'=>75),
-					5=>array('justification'=>'center','width'=>200))
-		);
-
-		$pdf->ezTable( $pdfdata, $columns, $title, $options );
-
-		if ($fp = fopen( "$temp_dir/temp$AppUI->user_id.pdf", 'wb' )) {
-			fwrite( $fp, $pdf->ezOutput() );
-			fclose( $fp );
-			echo "<a href=\"$base_url/files/temp/temp$AppUI->user_id.pdf\" target=\"pdf\">";
-			echo $AppUI->_( "View PDF File" );
-			echo "</a>";
-		} else {
-			echo "Could not open file to save PDF.  ";
-			if (!is_writable( $temp_dir )) {
-				"The files/temp directory is not writable.  Check your file system permissions.";
-			}
-		}
-	}
 }
 ?>
 </table>
