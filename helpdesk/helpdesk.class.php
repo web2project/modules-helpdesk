@@ -80,7 +80,7 @@ class CHelpDesk extends w2p_Core_BaseObject
         return $errorArray;
     }
 
-    public function store()
+    public function store($updateNulls = false)
     {
         $stored = false;
 
@@ -139,14 +139,14 @@ class CHelpDesk extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $this->item_modified  = $q->dbfnNowWithTZ();
         if ($this->item_id) {
-            if (($msg = parent::store())) {
+            if (($msg = parent::store($updateNulls))) {
                 return $msg;
             }
             $stored = true;
         }
         if (0 == $this->item_id) {
             $this->item_created   = $q->dbfnNowWithTZ();
-            if (($msg = parent::store())) {
+            if (($msg = parent::store($updateNulls))) {
                 return $msg;
             }
             $stored = true;
@@ -163,7 +163,7 @@ class CHelpDesk extends w2p_Core_BaseObject
         return $contact->contact_first_name.' '.$contact->contact_last_name.'||'.$contact->contact_phone.'||'.$contact->contact_email.'||';
     }
 
-    public function delete()
+    public function delete($oid = null)
     {
         // This section will grant every request to delete an HDitem
         $k = $this->_tbl_key;
