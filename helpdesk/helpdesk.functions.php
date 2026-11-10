@@ -12,6 +12,29 @@ function hd_e($value)
 }
 
 /**
+ * An item's title for display, after its ticket number: the configured
+ * prefix (e.g. 'HD-%05d') formatted with the item id. Titles that already
+ * start with their number (as older versions saved them) aren't prefixed
+ * twice. Returns escaped HTML.
+ */
+function hd_item_title($item_id, $title)
+{
+    $config = helpdesk_config();
+    $prefix = isset($config['new_hd_item_title_prefix']) ? trim((string) $config['new_hd_item_title_prefix']) : '';
+    try {
+        $number = sprintf($prefix, (int) $item_id);
+    } catch (\Throwable $e) {
+        $number = $prefix;
+    }
+    $title = (string) $title;
+    if ('' == $number || 0 === strpos($title, $number)) {
+        return hd_e($title);
+    }
+
+    return hd_e($number . ' ' . $title);
+}
+
+/**
  * The module settings from config.php, read once per request.
  *
  * This file is often first included from inside a function (the class
@@ -636,7 +659,7 @@ function vw_idx_handler($type)
                     }
                     ?>
                 </td>
-                <td width="20%"><a href="?m=helpdesk&a=view&item_id=<?php echo $row['item_id']?>"><?php echo $HELPDESK_CONFIG['new_hd_item_title_prefix'] . ' ' .hd_e($row['item_title'])?></a></td>
+                <td width="20%"><a href="?m=helpdesk&a=view&item_id=<?php echo $row['item_id']?>"><?php echo hd_item_title($row['item_id'], $row['item_title']); ?></a></td>
                 <td width="80%"><?php echo hd_e(substr($row['item_summary'],0,max(strpos($row['item_summary']."\n","\n"),80))) . '</td>'; ?></td>
                 <td align="center" nowrap="nowrap">
                     <?php

@@ -542,7 +542,7 @@ foreach ($rows as $row) {
   $s .= $CR . "</td>";
 
   $s .= $CR . '<td width="20%"><a href="?m=helpdesk&a=view&item_id=' . $row['item_id'] . '">'
-            . $HELPDESK_CONFIG['new_hd_item_title_prefix'] . ' ' . hd_e($row['item_title'])
+            . hd_item_title($row['item_id'], $row['item_title'])
             . '</a></td>';
 
   $s .= $CR . '<td width="80%">'

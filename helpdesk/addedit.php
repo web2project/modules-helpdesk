@@ -69,7 +69,6 @@ if (!@$hditem["item_company_id"] && $HELPDESK_CONFIG['default_company_current_co
   @$hditem["item_company_id"] = $AppUI->user_company;
 }
 
-$itemtitleprefix = $HELPDESK_CONFIG['new_hd_item_title_prefix'];
 
 // KZHAO : 8-8-2006
 // get current user's company id and use it to filter users
@@ -132,10 +131,6 @@ if ($item_id) {
     $q->addOrder('contact_last_name, contact_first_name');
     $watchers = $q->loadHashList();
 } else { // for a new item, check default
-    $q = new w2p_Database_Query;
-    $q->addQuery('max(item_id)');
-    $q->addTable('helpdesk_items');
-    $new_item_id = $q->loadResult()+1;
     if ($HELPDESK_CONFIG['default_watcher'] && $HELPDESK_CONFIG['default_watcher_list']) {
         $watchers = explode(',',$HELPDESK_CONFIG['default_watcher_list']);
     }
@@ -400,11 +395,7 @@ function setDate(frm_name, f_date)
     <tr>
       <td align="right"><font color="red"><label for="it">* <?php echo $AppUI->_('Title'); ?>:</label></font></td>
       <td valign="top"><input type="text" class="text" id="it" name="item_title"
-      <?php if ($item_id): ?>
-            value="<?php echo hd_e(@$hditem["item_title"]); ?>" maxlength="64"
-      <?php else: ?>
-            value="<?php printf($itemtitleprefix ,$new_item_id); ?>" maxlength="64"
-      <?php endif; ?> /></td>
+            value="<?php echo hd_e(@$hditem["item_title"]); ?>" maxlength="64" /></td>
     </tr>
 
     <tr>

@@ -163,7 +163,7 @@ if (!$hditem) {
 
       <tr>
         <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Title')?>:</td>
-        <td class="hilite" width="100%"><?php echo $HELPDESK_CONFIG['new_hd_item_title_prefix'] . ' ' . hd_e($hditem["item_title"])?></td>
+        <td class="hilite" width="100%"><?php echo hd_item_title($hditem['item_id'], $hditem['item_title']); ?></td>
       </tr>
 
       <tr>

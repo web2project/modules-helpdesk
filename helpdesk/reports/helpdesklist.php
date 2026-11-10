@@ -209,7 +209,7 @@ if ($do_report) {
   		$str .= "<td align=\"right\">".$Tasks['item_id']."</td>";
   		$str .= "<td>".$log_date->format( $df )."</td>";
   		$str .= "<td>".hd_e($Tasks['requested_by'])."</td>";
-  		$str .= "<td>".hd_e($Tasks['item_title'])."</td>";
+  		$str .= "<td>".hd_item_title($Tasks['item_id'], $Tasks['item_title'])."</td>";
   		$str .= "<td>" . hd_e($Tasks['item_summary']) . "</td>";
   		$str .= "<td>".hd_e($Tasks['assigned_to'])."</td>";
   		$str .= "<td>".$Log_Status['item_status_desc']."</td>";
