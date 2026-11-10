@@ -277,14 +277,13 @@ if(w2PgetParam( $_POST, "Save", '' )!=''){
 			opcache_invalidate($CONFIG_FILE, true);
 		}
 		$AppUI->setMsg( $CONFIG_FILE." ".$AppUI->_('has been successfully updated'), UI_MSG_OK );
-		require $CONFIG_FILE;
+		$HELPDESK_CONFIG = helpdesk_config(true);
 	}
 } else if(w2PgetParam( $_POST, $AppUI->_('cancel'), '' )!=''){
 	$AppUI->redirect("m=system&a=viewmods");
 }
 
-//$HELPDESK_CONFIG = array();
-require_once( $CONFIG_FILE );
+$HELPDESK_CONFIG = helpdesk_config();
 
 //Read the current config values from the config file and update the array.
 foreach ($config_options as $key=>$value){

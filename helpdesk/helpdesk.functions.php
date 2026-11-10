@@ -11,7 +11,28 @@ function hd_e($value)
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
-include_once w2PgetConfig('root_dir') . "/modules/helpdesk/config.php";
+/**
+ * The module settings from config.php, read once per request.
+ *
+ * This file is often first included from inside a function (the class
+ * autoloader includes helpdesk.class.php, which includes this file), so
+ * config.php can't simply be included here: its $HELPDESK_CONFIG would be a
+ * local of that function. The settings are read here and published as the
+ * global the module's pages use.
+ */
+function helpdesk_config($reload = false)
+{
+    static $config = null;
+
+    if (null === $config || $reload) {
+        $HELPDESK_CONFIG = array();
+        include W2P_BASE_DIR . '/modules/helpdesk/config.php';
+        $config = $HELPDESK_CONFIG;
+    }
+
+    return $config;
+}
+$GLOBALS['HELPDESK_CONFIG'] = helpdesk_config();
 
 function getAllowedUsers($companyid=0,$activeOnly=0)
 {

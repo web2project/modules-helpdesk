@@ -14,31 +14,35 @@ define("STATUSTASK_LOG", 3);
 define("TASK_LOG", 4);
 define("NEW_WATCHER_LOG", 5);
 
-$field_event_map = array(
-//0=>Created
-  1=>"item_title",            //Title
-  2=>"item_requestor",        //Requestor Name
-  3=>"item_requestor_email",  //Requestor E-mail
-  4=>"item_requestor_phone",  //Requestor Phone
-  5=>"item_assigned_to",      //Assigned To
-  6=>"item_notify",           //Notify by e-mail
-  7=>"item_company_id",       //Company
-  8=>"item_project_id",       //Project
-  9=>"item_calltype",         //Call Type
-  10=>"item_source",          //Call Source
-  11=>"item_status",          //Status
-  12=>"item_priority",        //Priority
-  13=>"item_severity",        //Severity
-  14=>"item_service",         //Service - operating System, ...
-  15=>"item_application",     //Application
-  16=>"item_summary",         //Summary
-  17=>"item_deadline" 	      //Deadline
- // 18=>Deleted
-);
 
 // Help Desk class
 class CHelpDesk extends w2p_Core_BaseObject
 {
+    /**
+     * Status log code => item field. 0 is Created and 18 is Deleted.
+     */
+    const FIELD_EVENT_MAP = array(
+    //0=>Created
+      1=>"item_title",            //Title
+      2=>"item_requestor",        //Requestor Name
+      3=>"item_requestor_email",  //Requestor E-mail
+      4=>"item_requestor_phone",  //Requestor Phone
+      5=>"item_assigned_to",      //Assigned To
+      6=>"item_notify",           //Notify by e-mail
+      7=>"item_company_id",       //Company
+      8=>"item_project_id",       //Project
+      9=>"item_calltype",         //Call Type
+      10=>"item_source",          //Call Source
+      11=>"item_status",          //Status
+      12=>"item_priority",        //Priority
+      13=>"item_severity",        //Severity
+      14=>"item_service",         //Service - operating System, ...
+      15=>"item_application",     //Application
+      16=>"item_summary",         //Summary
+      17=>"item_deadline" 	      //Deadline
+     // 18=>Deleted
+    );
+
     public $item_id = NULL;
     public $item_title = NULL;
     public $item_summary = NULL;
@@ -347,7 +351,7 @@ class CHelpDesk extends w2p_Core_BaseObject
 
   public function log_status_changes()
   {
-    global $ist, $ict, $ics, $ios, $iap, $ipr, $isv, $ist, $field_event_map;
+    global $ist, $ict, $ics, $ios, $iap, $ipr, $isv;
     if (w2PgetParam( $_POST, "item_id")) {
        $item_id = (int) w2PgetParam( $_POST, "item_id");
        $hditem = new CHelpDesk();
@@ -355,8 +359,8 @@ class CHelpDesk extends w2p_Core_BaseObject
 
       $count=0;
       $status_changes_summary="";
-      foreach ($field_event_map as $key => $value) {
-       if (eval("return  (isset(\$this->$value) && (\$hditem->$value != \$this->$value));")) {
+      foreach (self::FIELD_EVENT_MAP as $key => $value) {
+       if (isset($this->$value) && ($hditem->$value != $this->$value)) {
           $old = $new = "";
             $count++;
 
@@ -455,7 +459,7 @@ class CHelpDesk extends w2p_Core_BaseObject
               break;
             }// end of switch
 
-          if (!eval("return \$new == \$old;")) {
+          if ((isset($new) ? $new : null) != $old) {
             if ($new=='') {$new = ' ';}
               $last_status_comment = $this->log_status($key, $old, $new);
             $status_changes_summary .= $last_status_comment . "\n";

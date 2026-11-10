@@ -4,7 +4,7 @@ if (!defined('W2P_BASE_DIR')) {
 }
 
 global $HELPDESK_CONFIG, $w2Pconfig;
-global $field_event_map,$ist,$ict;
+global $ist,$ict;
 
 $del = (int) w2PgetParam( $_POST, 'del', 0 );// the last parameter is the default value
 $item_id = (int) w2PgetParam( $_POST, 'item_id', 0 );
