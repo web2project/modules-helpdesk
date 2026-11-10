@@ -264,7 +264,7 @@ class CHelpDesk extends w2p_Core_BaseObject
 
         // Use subject and header from config.php
         $subject = $HELPDESK_CONFIG['email_subject']."---".$this->_AppUI->_('Item')."#{$this->item_id} ";
-        $body .= $HELPDESK_CONFIG{'email_header'} . "\n";
+        $body .= $HELPDESK_CONFIG['email_header'] . "\n";
         $body .= $this->_AppUI->_('Item') . "  : " . $this->item_id . "\n";
         $body .= $this->_AppUI->_('Subject') . "  : " . $this->item_title."\n";
         $body .= $this->_AppUI->_('Requestor') . "  : " . $this->item_requestor . "\n";
