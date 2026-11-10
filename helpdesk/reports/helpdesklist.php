@@ -172,7 +172,7 @@ if ($do_report) {
     $q->addWhere('hi.item_created <= "' . $end_date->format(FMT_DATETIME_MYSQL) . '"');
 	}
 
-	$obj =&new CTask;
+	$obj = new CTask;
 	$allowedTasks = $obj->getAllowedSQL($AppUI->user_id);
 	if (count($allowedTasks)) {
     $q->addWhere(implode(" AND ", $allowedTasks));
@@ -306,7 +306,7 @@ if ($log_pdf) {
 
 		require ($AppUI->getLibraryClass('ezpdf/class.ezpdf'));
 
-		$pdf = &new Cezpdf($paper = 'A4', $orientation = 'landscape');
+		$pdf = new Cezpdf($paper = 'A4', $orientation = 'landscape');
 		$pdf->ezSetCmMargins(1, 2, 1.5, 1.5);
 		$pdf->selectFont($font_dir . '/Helvetica.afm');
 
