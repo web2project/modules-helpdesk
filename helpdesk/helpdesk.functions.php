@@ -430,7 +430,7 @@ function doWatchers($list, $hditem, $notify_all) {//KZHAO 8-7-2006
     $q = new w2p_Database_Query;
     $q->addQuery('user_id');
     $q->addTable('helpdesk_item_watchers');
-    $q->addWhere('item_id=' . $hditem->item_id);
+    $q->addWhere('item_id = ' . (int) $hditem->item_id);
     $current_users = $q->loadHashList();
     $current_users = array_keys($current_users);
 
@@ -447,7 +447,7 @@ function doWatchers($list, $hditem, $notify_all) {//KZHAO 8-7-2006
                 $q->addQuery('user_id, c.contact_email');
                 $q->addTable('users');
                 $q->addJoin('contacts','c','user_contact = contact_id');
-                $q->addWhere('user_id=' . $watcher);
+                $q->addWhere('user_id = ' . (int) $watcher);
                 if ($notify_all) {
                     $rows = $q->loadlist($sql);
                     $email_list = array();

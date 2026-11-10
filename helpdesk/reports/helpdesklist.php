@@ -223,7 +223,7 @@ if ($do_report) {
       $q->addTable('task_log','tl');
       $q->addTable('users','ru');
       $q->addTable('contacts','rc');
-      $q->addWhere('tl.task_log_help_desk_id = "' . $Tasks['item_id'] . '"');
+      $q->addWhere('tl.task_log_help_desk_id = ' . (int) $Tasks['item_id']);
       $q->addWhere('ru.user_id = tl.task_log_creator');
       $q->addWhere('rc.contact_id = ru.user_contact');
       $q->addOrder('tl.task_log_id');

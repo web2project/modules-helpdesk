@@ -19,6 +19,11 @@ if (isset( $_GET['orderby'] )) {
   $AppUI->setState( 'HelpDeskIdxOrderBy', $_GET['orderby'] );
 }
 $orderby = $AppUI->getState( 'HelpDeskIdxOrderBy' ) ? $AppUI->getState( 'HelpDeskIdxOrderBy' ) : 'item_id';
+$sortable = array('item_id', 'item_created', 'item_requestor', 'item_title', 'item_summary', 'item_assigned_to',
+                  'item_status', 'item_priority', 'item_updated', 'item_deadline', 'project_name');
+if (!in_array($orderby, $sortable, true)) {
+  $orderby = 'item_id';
+}
 
 // check sort order way (asc/desc)
 if (isset($_GET['orderdesc'])) {
@@ -34,10 +39,17 @@ if (isset($_GET['page'])) {
   $AppUI->setState('HelpDeskListPage', 0);
 }
 
-$page = $AppUI->getState('HelpDeskListPage') ? $AppUI->getState('HelpDeskListPage') : 0;
+$page = max(0, (int) $AppUI->getState('HelpDeskListPage'));
 
 $tarr = array();
 $selectors = array();
+
+// Filters persist in the session, so they're checked here rather than when set.
+$quoter = new w2p_Database_Query;
+$stateInt = function ($key) use ($AppUI) {
+  $value = $AppUI->getState($key);
+  return is_numeric($value) ? (int) $value : -1;
+};
 
 // check for search text
 if ($HELPDESK_CONFIG['search_criteria_search']) {
@@ -49,8 +61,9 @@ if ($HELPDESK_CONFIG['search_criteria_search']) {
   $search =$AppUI->getState( 'HelpDeskSearch' ) !== null ? $AppUI->getState( 'HelpDeskSearch' ) : '';
   //echo "<br>".$search."<br>";
   if (strlen(trim($search))>0) {
-    $tarr[] = "(lower(hi.item_title) LIKE lower('%$search%')
-                OR lower(hi.item_summary) LIKE lower('%$search%'))";
+    $like = $quoter->quote('%' . addcslashes($search, '\\%_') . '%');
+    $tarr[] = "(lower(hi.item_title) LIKE lower($like)
+                OR lower(hi.item_summary) LIKE lower($like))";
   }
 
   if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
@@ -70,7 +83,7 @@ if ($HELPDESK_CONFIG['search_criteria_call_type']) {
     $AppUI->setState( 'HelpDeskCallType', $_GET['item_calltype'] );
   }
 
-  $calltype = $AppUI->getState( 'HelpDeskCallType' ) !== null ? $AppUI->getState( 'HelpDeskCallType' ) : -1;
+  $calltype = $stateInt('HelpDeskCallType');
 
   if ($calltype >= 0) {
     $tarr[] = "hi.item_calltype=$calltype";
@@ -94,7 +107,7 @@ if ($HELPDESK_CONFIG['search_criteria_status']) {
     $AppUI->setState( 'HelpDeskStatus', $_GET['item_status'] );
   }
 
-  $status = $AppUI->getState( 'HelpDeskStatus' ) !== null ? $AppUI->getState( 'HelpDeskStatus' ) : -1;
+  $status = $stateInt('HelpDeskStatus');
 
   if ($status >= 0) {
     $tarr[] = "hi.item_status=$status";
@@ -120,7 +133,7 @@ if ($HELPDESK_CONFIG['search_criteria_priority']) {
     $AppUI->setState( 'HelpDeskPriority', $_GET['item_priority'] );
   }
 
-  $priority = $AppUI->getState( 'HelpDeskPriority' ) !== null ? $AppUI->getState( 'HelpDeskPriority' ) : -1;
+  $priority = $stateInt('HelpDeskPriority');
 
   if ($priority >= 0) {
     $tarr[] = "hi.item_priority=$priority";
@@ -144,7 +157,7 @@ if ($HELPDESK_CONFIG['search_criteria_severity']) {
     $AppUI->setState( 'HelpDeskSeverity', $_GET['item_severity'] );
   }
 
-  $item_severity = $AppUI->getState( 'HelpDeskSeverity' ) !== null ? $AppUI->getState( 'HelpDeskSeverity' ) : -1;
+  $item_severity = $stateInt('HelpDeskSeverity');
 
   if ($item_severity >= 0) {
     $tarr[] = "hi.item_severity=$item_severity";
@@ -168,7 +181,7 @@ if ($HELPDESK_CONFIG['search_criteria_call_source']) {
     $AppUI->setState( 'HelpDeskSource', $_GET['item_source'] );
   }
 
-  $item_source = $AppUI->getState( 'HelpDeskSource' ) !== null ? $AppUI->getState( 'HelpDeskSource' ) : -1;
+  $item_source = $stateInt('HelpDeskSource');
 
   if ($item_source >= 0) {
     $tarr[] = "hi.item_source=$item_source";
@@ -195,7 +208,7 @@ if ($HELPDESK_CONFIG['search_criteria_service']) {
   $item_service = $AppUI->getState( 'HelpDeskService' ) !== null ? $AppUI->getState( 'HelpDeskService' ) : -1;
 
   if (isset($item_service)  && strlen($item_service)>0 && $item_service!='-1') {
-    $tarr[] = "hi.item_service='$item_service'";
+    $tarr[] = 'hi.item_service=' . $quoter->quote((string) $item_service);
   }
 
   if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
@@ -219,7 +232,7 @@ if ($HELPDESK_CONFIG['search_criteria_application']) {
   $item_application = $AppUI->getState( 'HelpDeskApplication' ) !== null ? $AppUI->getState( 'HelpDeskApplication' ) : -1;
 
   if (isset($item_application)  && strlen($item_application)>0 && $item_application!='-1') {
-    $tarr[] = "hi.item_application='$item_application'";
+    $tarr[] = 'hi.item_application=' . $quoter->quote((string) $item_application);
   }
 
   if (!$_REQUEST['project_id'] && !$_REQUEST['company_id']) {
@@ -240,9 +253,9 @@ if ($HELPDESK_CONFIG['search_criteria_company']) {
   }
 
   if (empty($_REQUEST['company_id'])) {
-    $company = $AppUI->getState( 'HelpDeskCompany' ) !== null ? $AppUI->getState( 'HelpDeskCompany' ) : -1;
+    $company = $stateInt('HelpDeskCompany');
   } else {
-    $company = $_REQUEST['company_id'];
+    $company = (int) $_REQUEST['company_id'];
   }
 
   if ($company >= 0) {
@@ -268,9 +281,9 @@ if ($HELPDESK_CONFIG['search_criteria_project']) {
   }
 
   if (empty($_REQUEST['project_id'])) {
-    $project_id = $AppUI->getState( 'HelpDeskProject' ) !== null ? $AppUI->getState( 'HelpDeskProject' ) : -1;
+    $project_id = $stateInt('HelpDeskProject');
   } else {
-    $project_id = $_REQUEST['project_id'];
+    $project_id = (int) $_REQUEST['project_id'];
   }
 
   if ($project_id >= 0) {
@@ -303,7 +316,7 @@ if ($HELPDESK_CONFIG['search_criteria_assigned_to']) {
     $AppUI->setState( 'HelpDeskAssignedTo', $_GET['assigned_to'] );
   }
 
-  $assigned_to = $AppUI->getState( 'HelpDeskAssignedTo' ) !== null ? $AppUI->getState( 'HelpDeskAssignedTo' ) : -1;
+  $assigned_to = $stateInt('HelpDeskAssignedTo');
 
   if ($assigned_to >= 0) {
     $tarr[] = "hi.item_assigned_to=$assigned_to";
@@ -340,7 +353,7 @@ if ($HELPDESK_CONFIG['search_criteria_requestor']) {
   $requestor = $AppUI->getState( 'HelpDeskRequestor' ) !== null ? $AppUI->getState( 'HelpDeskRequestor' ) : -1;
 
   if (isset($requestor)  && strlen($requestor)>0 && $requestor!='-1') {
-    $tarr[] = "hi.item_requestor='$requestor'";
+    $tarr[] = 'hi.item_requestor=' . $quoter->quote((string) $requestor);
   }
 
   // retrieve requestor list

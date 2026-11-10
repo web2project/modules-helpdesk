@@ -105,14 +105,14 @@ class CHelpDesk extends w2p_Core_BaseObject
                 $q->addQuery("CONCAT(c.contact_first_name,' ', c.contact_last_name) as name");
                 $q->addQuery("contact_email as email, contact_phone as phone");
                 $q->addJoin('contacts','c','u.user_contact = c.contact_id');
-                $q->addWhere('u.user_id='.$this->item_requestor_id);
+                $q->addWhere('u.user_id = ' . (int) $this->item_requestor_id);
                 break;
             case '2': //it's only a contact
                 $q = $this->_getQuery();
                 $q->addTable('contacts','c');
                 $q->addQuery("CONCAT(c.contact_first_name,' ', c.contact_last_name) as name");
                 $q->addQuery("contact_email as email, contact_phone as phone");
-                $q->addWhere('contact_id='.$this->item_requestor_id);
+                $q->addWhere('contact_id = ' . (int) $this->item_requestor_id);
                 break;
             default:
                 break;
@@ -177,25 +177,25 @@ class CHelpDesk extends w2p_Core_BaseObject
 
         $q = $this->_getQuery();
         $q->setDelete($this->_tbl);
-        $q->addWhere("$this->_tbl_key = '".$this->$k."'");
+        $q->addWhere($this->_tbl_key . ' = ' . (int) $this->$k);
         if (!$q->exec()) {
             $result = $this->_AppUI->_('Delete failed') . ': ' . $this->_tbl . ' ';
         }
         $q->clear();
         $q->setDelete('helpdesk_item_status');
-        $q->addWhere("status_item_id = '".$this->item_id."'");
+        $q->addWhere('status_item_id = ' . (int) $this->item_id);
         if (!$q->exec()) {
             $result .= $this->_AppUI->_('Delete failed') . ': helpdesk_item_status ';
         }
         $q->clear();
         $q->setDelete('helpdesk_item_watchers');
-        $q->addWhere("item_id = '".$this->item_id."'");
+        $q->addWhere('item_id = ' . (int) $this->item_id);
         if (!$q->exec()) {
             $result .= $this->_AppUI->_('Delete failed') . ': helpdesk_item_watchers ';
         }
         $q->clear();
         $q->setDelete('task_log');
-        $q->addWhere("task_log_help_desk_id = '".$this->item_id."'");
+        $q->addWhere('task_log_help_desk_id = ' . (int) $this->item_id);
         if (!$q->exec()) {
             $result .= $this->_AppUI->_('Delete failed') . ': task_log ';
         }
@@ -225,7 +225,7 @@ class CHelpDesk extends w2p_Core_BaseObject
           $q->addQuery('contact_email');
           $q->addJoin('users','u','hdw.user_id = u.user_id');
           $q->addJoin('contacts','c','u.user_contact = c.contact_id');
-          $q->addWhere("hdw.item_id='".$this->item_id."'");
+          $q->addWhere('hdw.item_id = ' . (int) $this->item_id);
 
         $log_user_email = $q->loadHashList();
         $log_user_email = array_keys($log_user_email);
@@ -248,7 +248,7 @@ class CHelpDesk extends w2p_Core_BaseObject
           $q->addTable('users','u');
           $q->addQuery('contact_email');
             $q->addJoin('contacts','c','u.user_contact = c.contact_id');
-          $q->addWhere('u.user_id='.$this->item_assigned_to);
+          $q->addWhere('u.user_id = ' . (int) $this->item_assigned_to);
 
           $log_user_email = $q->loadHashList();
           $log_user_email = array_keys($log_user_email);
@@ -365,9 +365,7 @@ class CHelpDesk extends w2p_Core_BaseObject
               $q->addQuery('user_id, concat(contact_first_name,\' \',contact_last_name) as user_name');
               $q->addTable('users');
               $q->addJoin('contacts','','user_contact = contact_id');
-              $q->addWhere('user_id in ('.($hditem->$value?$hditem->$value:'0').
-                                          ($this->$value&&$hditem->$value?', ':'').
-                                          ($this->$value?$this->$value:'').')');
+              $q->addWhere('user_id IN (' . (int) $hditem->$value . ', ' . (int) $this->$value . ')');
               $ids = $q->loadList();
 
               foreach ($ids as $row) {
@@ -383,9 +381,7 @@ class CHelpDesk extends w2p_Core_BaseObject
                 $q = $this->_getQuery();
               $q->addQuery('company_id, company_name');
               $q->addTable('companies');
-              $q->addWhere('company_id in ('.($hditem->$value?$hditem->$value:'').
-                                          ($this->$value&&$hditem->$value?', ':'').
-                                          ($this->$value?$this->$value:'').')');
+              $q->addWhere('company_id IN (' . (int) $hditem->$value . ', ' . (int) $this->$value . ')');
               $ids = $q->loadList();
 
               foreach ($ids as $row) {
@@ -402,9 +398,7 @@ class CHelpDesk extends w2p_Core_BaseObject
                 $q = $this->_getQuery();
               $q->addQuery('project_id, project_name');
               $q->addTable('projects');
-              $q->addWhere('project_id in ('.($hditem->$value?$hditem->$value:'').
-                                          ($this->$value&&$hditem->$value?', ':'').
-                                          ($this->$value?$this->$value:'').')');
+              $q->addWhere('project_id IN (' . (int) $hditem->$value . ', ' . (int) $this->$value . ')');
               $ids = $q->loadList();
               foreach ($ids as $row) {
                 if ($row["project_id"]==$this->$value) {

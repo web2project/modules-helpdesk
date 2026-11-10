@@ -20,7 +20,7 @@ foreach ($ict as $k => $v) {
     $q = new w2p_Database_Query;
     $q->addQuery('item_status, count(item_id)');
     $q->addTable('helpdesk_items');
-    $q->addWhere('item_calltype=' . '\'' . $k . '\' ');
+    $q->addWhere('item_calltype = ' . (int) $k);
     $q->addGroup('item_status');
     $stats[$k] = $q->loadHashList();
 }
