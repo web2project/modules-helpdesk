@@ -1,4 +1,4 @@
-<?php /* HELPDESK $Id: export.php v 0.1*/
+<?php /* HELPDESK $Id: do_export.php v 0.1*/
 if (!defined('W2P_BASE_DIR')) {
     die('You should not access this file directly');
 }
@@ -7,7 +7,7 @@ include_once 'helpdesk.functions.php';
 
 //KZHAO  10-24-2006
 global $HELPDESK_CONFIG, $w2Pconfig;
-$item_id = (int) w2PgetParam($_GET, 'item_id', 0);
+$item_id = (int) w2PgetParam($_POST, 'item_id', 0);
 
 // Pull data
 $q = new w2p_Database_Query;
@@ -19,11 +19,11 @@ $hditem = $q->loadHash();
 // Check permissions for this record
 if ($item_id) {
     // Already existing item
-    $canEdit = $perms->checkModule($m, 'edit') && hditemEditable($hditem);
+    $canEdit = $AppUI->acl()->checkModule('helpdesk', 'edit') && $hditem && hditemEditable($hditem);
 } else {
-    echo "Cannot find the item id!";
-
-    return;
+    $AppUI->setMsg('Help Desk Item', UI_MSG_ERROR);
+    $AppUI->setMsg('invalidID', UI_MSG_ERROR, true);
+    $AppUI->redirect('m=helpdesk');
 }
 
 if (!$canEdit) {
@@ -99,7 +99,6 @@ $taskInfo= array( "task_id"=>0,
     "task_related_url"=> $w2Pconfig['base_url']."/index.php?m=helpdesk&a=view&item_id=".$item_id
 );
 
-echo "<br><br>";
 $result= $newTask->bind( $taskInfo);
 if (!$result) {
     $AppUI->setMsg( $newTask->getError(), UI_MSG_ERROR );

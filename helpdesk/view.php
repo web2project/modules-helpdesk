@@ -95,7 +95,12 @@ if (!$hditem) {
     if ($canEdit) {
         $titleBlock->addCrumbDelete('delete this item', 1);
         $titleBlock->addCrumb( "?m=helpdesk&a=addedit&item_id=$item_id", 'edit this item' );
-        $titleBlock->addCrumb( "?m=helpdesk&a=export&item_id=$item_id", 'export this item to task' );
+        $titleBlock->addCell(
+            '<input type="submit" class="button" value="' . $AppUI->_('export this item to task') . '" />', '',
+            '<form action="?m=helpdesk&a=view&item_id=' . $item_id . '" method="post">'
+            . '<input type="hidden" name="dosql" value="do_export" />'
+            . '<input type="hidden" name="item_id" value="' . $item_id . '" />', '</form>'
+        );
     }
 
     $titleBlock->show();
