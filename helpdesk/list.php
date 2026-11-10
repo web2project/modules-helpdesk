@@ -7,7 +7,12 @@ include_once 'helpdesk.functions.php';
 
 $allowedCompanies = getAllowedCompanies();
 $allowedProjects = getAllowedProjects();
+$ict = w2PgetSysVal( 'HelpDeskCallType' );
+$ics = w2PgetSysVal( 'HelpDeskSource' );
+$ios = w2PgetSysVal( 'HelpDeskService' );
+$iap = w2PgetSysVal( 'HelpDeskApplic' );
 $ipr = w2PgetSysVal( 'HelpDeskPriority' );
+$isv = w2PgetSysVal( 'HelpDeskSeverity' );
 $ist = w2PgetSysVal( 'HelpDeskStatus' );
 
 $df = $AppUI->getPref( 'SHDATEFORMAT' );
