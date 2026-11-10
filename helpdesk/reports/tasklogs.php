@@ -8,7 +8,7 @@ if (!defined('W2P_BASE_DIR')) {
  */
 //error_reporting( E_ALL );
 global $AppUI, $cal_sdf;
-$AppUI->loadCalendarJS();
+$AppUI->getTheme()->loadCalendarJS();
 
 $perms = &$AppUI->acl();
 if (!$perms->checkModule('task_log', 'view')) {

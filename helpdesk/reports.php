@@ -54,7 +54,8 @@ function changeIt(obj)
 // get the prefered date format
 $df = $AppUI->getPref('SHDATEFORMAT');
 
-$reports = $AppUI->readFiles( w2PgetConfig( 'root_dir' )."/modules/$m/reports", "\.php$" );
+$loader = new w2p_FileSystem_Loader();
+$reports = $loader->readFiles( W2P_BASE_DIR . '/modules/helpdesk/reports', '\.php$' );
 
 // setup the title block
 if (! $suppressHeaders) {
@@ -94,9 +95,12 @@ if (!isset($display_company_name)) {
 <?php
 }
 if ($report_type) {
-    $report_type = $AppUI->checkFileName( $report_type );
+    $report_type = $loader->checkFileName( $report_type );
     $report_type = str_replace( ' ', '_', $report_type );
-    require "$baseDir/modules/$m/reports/$report_type.php";
+    if (!in_array($report_type . '.php', $reports, true)) {
+        $AppUI->redirect('m=helpdesk&a=reports');
+    }
+    require W2P_BASE_DIR . '/modules/helpdesk/reports/' . $report_type . '.php';
 } else {
     echo "<table>";
     echo "<tr><td><h2>" . $AppUI->_( 'Reports Available' ) . "</h2></td></tr>";

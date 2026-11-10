@@ -8,7 +8,7 @@ if (!defined('W2P_BASE_DIR')) {
 * Based on the original report tasklist.php by jcgonz
 */
 global $AppUI, $cal_sdf;
-$AppUI->loadCalendarJS();
+$AppUI->getTheme()->loadCalendarJS();
 
 $do_report = w2PgetParam($_POST, 'do_report', 0);
 $log_all = w2PgetParam($_POST, 'log_all', 0);

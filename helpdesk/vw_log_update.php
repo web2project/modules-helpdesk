@@ -5,7 +5,7 @@ if (!defined('W2P_BASE_DIR')) {
 
 GLOBAL $AppUI, $hditem, $ist, $ict, $HELPDESK_CONFIG,$cal_sdf;
 $item_id = w2PgetParam( $_GET, 'item_id', 0 );
-$AppUI->loadCalendarJS();
+$AppUI->getTheme()->loadCalendarJS();
 
 $users = getAllowedUsers();
 

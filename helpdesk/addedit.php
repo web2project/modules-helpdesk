@@ -5,7 +5,7 @@ if (!defined('W2P_BASE_DIR')) {
 
 include_once 'helpdesk.functions.php';
 global $HELPDESK_CONFIG;
-$AppUI->loadCalendarJS();
+$AppUI->getTheme()->loadCalendarJS();
 
 $item_id = (int) w2PgetParam($_GET, 'item_id', 0);
 
