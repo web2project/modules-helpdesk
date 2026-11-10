@@ -131,14 +131,10 @@ function getAllowedUsers($companyid=0,$activeOnly=0)
     //Filter inactive users
     if ($activeOnly) {
         $perms =& $AppUI->acl();
-        $cnt=0;
-        $userids=array_keys($users);
-            foreach ($userids as $row) {
-                if ($perms->isUserPermitted($row) == false) {
-                        // echo "Inactive!!!!".$row."<br>";
-                 unset($users[$row]);
+        foreach (array_keys($users) as $row) {
+            if ($perms->isUserPermitted($row) == false) {
+                unset($users[$row]);
             }
-            //$cnt++;
         }
     }
 
@@ -361,13 +357,6 @@ function hditemCreate()
         return true;
 
   return false;
-}
-
-function dump($var)
-{
-  print "<pre>";
-  print_r($var);
-  print "</pre>";
 }
 
 // Added by KZHAO: 8-4-2006

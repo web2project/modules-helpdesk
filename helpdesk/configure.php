@@ -25,10 +25,6 @@ $activeUsers=getAllowedUsers(0,1);
 
 $assignUsers=arrayMerge( array(-1=>'', 0 => 'Current User' ), $activeUsers);
 
-$utypes = w2PgetSysVal('UserType'); 
-
-//define user type list
-$user_types = arrayMerge( $utypes, array( '-1' => $AppUI->_('None') ) );
 
 /* All config options, their descriptions and their default values are defined
 * here. Add new config options here. Type can be "checkbox", "text", "radio" or
@@ -38,17 +34,6 @@ $user_types = arrayMerge( $utypes, array( '-1' => $AppUI->_('None') ) );
 * This is used for grouping.
 */
 $config_options = array(
-	"heading1" => $AppUI->_('Paging Options'),
-	"status_log_items_per_page" => array(
-		"description" => $AppUI->_('Helpdesk Logs Per Page'),
-		"value" => 15,
-		'type' => 'text'
-	),
-	"pages_per_side" => array(
-		"description" => $AppUI->_('Helpdesk Pages Per Side'),
-		"value" => 5,
-		'type' => 'text'
-	),
 	"heading2" => $AppUI->_('Permission Options'),
 	"the_company" => array(
 		"description" => $AppUI->_('Helpdesk Host Company'),
@@ -63,24 +48,12 @@ $config_options = array(
     		'buttons' => array (1 => $AppUI->_('Yes'),
                         0 => $AppUI->_('No'))
 	),
-	'minimum_edit_level' => array(
-		'description' => $AppUI->_('Helpdesk Min Level'),
-		'value' => 9,
-		'type' => 'select',
-		'list' => @$user_types
-	),
 	"use_project_perms" => array(
 		"description" => $AppUI->_('Helpdesk Use Project Perms'),
 		"value" => '0',
 		'type' => 'radio',
     		'buttons' => array (1 => $AppUI->_('Yes'),
                         0 => $AppUI->_('No'))
-	),
-	'minimum_report_level' => array(
-		'description' => $AppUI->_('Helpdesk Min Rep Level'),
-		'value' => 9,
-		'type' => 'select',
-		'list' => @$user_types
 	),
   // KZHAO: 2-6-2007
   // Change/add default settings

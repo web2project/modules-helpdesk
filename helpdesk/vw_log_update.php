@@ -16,25 +16,15 @@ if ($task_log_id) {
         $AppUI->redirect(ACCESS_DENIED);
     }
 
-    //Prevent users from editing other ppls timecards.
-    // KZHAO  11-30-2006
-    // Problem: the $HELPDESK_CONFIG['minimum_edit_level'] is based on pre-defined user types in dP/functions/admin_func.php
-    // the user types are not consistent with the user type defined for actual users...
-    // Solution: use hard-coded admin user type 7 here
-    if($HELPDESK_CONFIG['minimum_edit_level']>=$AppUI->user_type || $AppUI->user_type==7)
-        $can_edit_task_logs=true;
-
-    if (!$can_edit_task_logs) {
-        if ($log->task_log_creator!= $AppUI->user_id) {
-            $AppUI->redirect(ACCESS_DENIED);
-        }
+    // The log's author or recorder, or someone who may edit the item.
+    if (!$log->canEdit()) {
+        $AppUI->redirect(ACCESS_DENIED);
     }
 } else {
     $log->task_log_help_desk_id = $item_id;
     $log->task_log_name = $hditem['item_title'];
 }
 
-//if ($canEdit) {
 // Task Update Form
     $df = $AppUI->getPref( 'SHDATEFORMAT' );
     $log_date = new w2p_Utilities_Date( $log->task_log_date );

@@ -61,7 +61,6 @@ if ($HELPDESK_CONFIG['search_criteria_search']) {
   }
 
   $search =$AppUI->getState( 'HelpDeskSearch' ) !== null ? $AppUI->getState( 'HelpDeskSearch' ) : '';
-  //echo "<br>".$search."<br>";
   if (strlen(trim($search))>0) {
     $like = $quoter->quote('%' . addcslashes($search, '\\%_') . '%');
     $tarr[] = "(lower(hi.item_title) LIKE lower($like)
@@ -414,7 +413,6 @@ $rows = $paginator->getItemsOnPage($page);
 
 // Setup the title block
 if (!$req_project_id && !$req_company_id) {
-#$titleBlock = new CTitleBlock( 'Help Desk', 'helpdesk.png', $m, 'ID_HELP_HELPDESK_IDX' );
 $titleBlock = new w2p_Theme_TitleBlock( 'Help Desk', 'helpdesk.png', $m, 'ID_HELP_HELPDESK_IDX' );
 
 if (hditemCreate()) {

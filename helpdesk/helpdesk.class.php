@@ -311,12 +311,6 @@ class CHelpDesk extends w2p_Core_BaseObject
 
 ////////////////////////////////////////////////////////////////////////////////
 
-// MiraKlim - for compatibility with unmodified files.class.php
-  public function notify($type, $log_id, $newhdi=0)
-  {
-     $this->notifymsg($type, 'Notify called');
-  }
-
   public function notifymsg($type, $log_msg, $email_list=null)
   {
     global $w2Pconfig, $HELPDESK_CONFIG, $ist, $ict;
@@ -482,8 +476,7 @@ class CHelpDesk extends w2p_Core_BaseObject
               }
               break;
             case 'item_company_id':
-//                $q = new w2p_Database_Query();
-                $q = $this->_getQuery();
+              $q = $this->_getQuery();
               $q->addQuery('company_id, company_name');
               $q->addTable('companies');
               $q->addWhere('company_id IN (' . (int) $hditem->$value . ', ' . (int) $this->$value . ')');
@@ -499,8 +492,7 @@ class CHelpDesk extends w2p_Core_BaseObject
 
               break;
             case 'item_project_id':
-//                $q = new w2p_Database_Query();
-                $q = $this->_getQuery();
+              $q = $this->_getQuery();
               $q->addQuery('project_id, project_name');
               $q->addTable('projects');
               $q->addWhere('project_id IN (' . (int) $hditem->$value . ', ' . (int) $this->$value . ')');

@@ -275,9 +275,6 @@ function updateStatus(obj)
 }
 
 <?php
-    $ua = $_SERVER['HTTP_USER_AGENT'];
-    $isMoz = strpos( $ua, 'Gecko' ) !== false;
-
     print "\nvar projects = new Array(";
     if ($projects) {
         print implode(",",$projects );
@@ -295,29 +292,13 @@ function updateStatus(obj)
 // Dynamic project list handling functions
 function emptyList(list)
 {
-<?php
-    if ($isMoz) {
-?>
      list.options.length = 0;
-<?php
-    } else {
-?>
-     while( list.options.length > 0 )
-        list.options.remove(0);
-<?php } ?>
 
 }
 
 function addToList(list, text, value)
 {
-<?php if ($isMoz) { ?>
   list.options[list.options.length] = new Option(text, value);
-<?php } else { ?>
-  var newOption = document.createElement("OPTION");
-  newOption.text = text;
-  newOption.value = value;
-  list.add( newOption, 0 );
-<?php } ?>
 
 }
 
@@ -527,15 +508,6 @@ function setDate(frm_name, f_date)
                           @$hditem["item_application"], true); ?></td>
     </tr>
     <tr>
-      <!--
-      <td align="right" nowrap="nowrap"><label for="idl"><?php echo $AppUI->_('Deadline'); ?>:</label></td>
-      <td valign="top"><input type="text" class="text" id="idl"
-                              name="item_deadline"
-                              value="<?php echo "NA"/*@$hditem["item_deadline"]*/; ?>"
-                  size="4"
-                              maxlength="4" /><?php echo $AppUI->_('day(s) from today'); ?>
-      </td>
-      -->
       <td align="right" nowrap="nowrap"><label for="idl"><?php echo $AppUI->_('Deadline'); ?>:</label> </td>
       <td>
           <input type="hidden" name="item_deadline" value="<?php

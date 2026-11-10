@@ -35,7 +35,6 @@ $ist = w2PgetSysVal('HelpDeskStatus');
 ?>
 <table width="100%" border="0" cellpadding="2" cellspacing="1" class="tbl">
 <tr>
-    <!--<td align="right" nowrap>&nbsp;</td>-->
     <th nowrap="nowrap"><?php echo $AppUI->_('Number')?></th>
     <th nowrap="nowrap"><?php echo $AppUI->_('Requestor')?></th>
     <th nowrap="nowrap"><?php echo $AppUI->_('Title')?></th>

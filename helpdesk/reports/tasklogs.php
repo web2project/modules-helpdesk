@@ -6,7 +6,6 @@ if (!defined('W2P_BASE_DIR')) {
 /**
  * Generates a report of the task logs for given dates
  */
-//error_reporting( E_ALL );
 global $AppUI, $cal_sdf;
 $AppUI->getTheme()->loadCalendarJS();
 
