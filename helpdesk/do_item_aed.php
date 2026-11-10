@@ -9,7 +9,7 @@ global $ist,$ict;
 $del = (int) w2PgetParam( $_POST, 'del', 0 );// the last parameter is the default value
 $item_id = (int) w2PgetParam( $_POST, 'item_id', 0 );
 $do_task_log = w2PgetParam( $_POST, 'task_log', 0 );
-$deadline=w2PgetParam( $_POST, 'item_deadline', 0 );
+$deadline = trim((string) w2PgetParam( $_POST, 'item_deadline', '' ));
 
 $new_item = !($item_id>0);
 // Item dates are stored in UTC, like item_created and item_modified.
@@ -140,9 +140,14 @@ if ($do_task_log) { // called from HD task log
 
         //KZHAO  8-10-2006
         // get the deadline for the HD item
-        $dl = ((int) $deadline) ? new w2p_Utilities_Date($deadline) : new w2p_Utilities_Date();
-        $dl->setTime(23,59,59);
-        $hditem->item_deadline = $dl->format( FMT_DATETIME_MYSQL );
+        // No date chosen leaves the deadline empty (NULL), not today.
+        if (preg_match('/^(\d{8}|\d{4}-\d{2}-\d{2})/', $deadline)) {
+            $dl = new w2p_Utilities_Date($deadline);
+            $dl->setTime(23,59,59);
+            $hditem->item_deadline = $dl->format( FMT_DATETIME_MYSQL );
+        } else {
+            $hditem->item_deadline = null;
+        }
 
         // Kang: 3-15-2007
         // file uploading

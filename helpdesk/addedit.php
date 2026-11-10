@@ -542,11 +542,10 @@ function setDate(frm_name, f_date)
       -->
       <td align="right" nowrap="nowrap"><label for="idl"><?php echo $AppUI->_('Deadline'); ?>:</label> </td>
       <td>
-          <input type="hidden" name="item_deadline" value="
-          <?php
-              if($item_id && $hditem["item_deadline"]!=NULL)
+          <input type="hidden" name="item_deadline" value="<?php
+              if ($item_id && $hditem["item_deadline"] != NULL) {
                   echo $deadline_date->format( FMT_DATETIME_MYSQL );
-              else echo "N/A";
+              }
           ?>">
           <input type="text" name="deadline" id="deadline" onchange="setDate('frmHelpDeskItem', 'log_date');"
         value=
