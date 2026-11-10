@@ -6,11 +6,17 @@ if (!defined('W2P_BASE_DIR')) {
 global $AppUI, $format, $perms, $m;
 $item_id = (int) w2PgetParam( $_GET, 'item_id', 0 );
 
-// Lets check cost codes
+$q = new w2p_Database_Query;
+$q->addQuery('item_company_id,item_created_by');
+$q->addTable('helpdesk_items');
+$q->addWhere('item_id = '.$item_id);
+$hditem = $q->loadHash();
+
+// Lets check cost codes: the item's company's and the ones for all companies
 $q = new w2p_Database_Query;
 $q->addTable('billingcode');
 $q->addWhere('billingcode_status=0');
-$q->addWhere("company_id='$proj->project_company'"." OR company_id='0'");
+$q->addWhere('(company_id = ' . (int) ($hditem['item_company_id'] ?? 0) . ' OR company_id = 0)');
 $q->addOrder('billingcode_name');
 
 $task_log_costcodes[0]=$AppUI->_('None');
@@ -62,12 +68,6 @@ $logs = $q->loadList();
 $s = '';
 $hrs = 0;
 
-$q = new w2p_Database_Query;
-$q->addQuery('item_company_id,item_created_by');
-$q->addTable('helpdesk_items');
-$q->addWhere('item_id = '.$item_id);
-$hditem = $q->loadHash();
-
   $canEdit = hditemEditable($hditem);
   $canEdit = $perms->checkModule($m, 'edit') && hditemEditable($hditem);
 
@@ -86,7 +86,7 @@ foreach ($logs as $row) {
     $s .= '<td width="30%">'.hd_e(@$row["task_log_name"]).'</td>';
     $s .= '<td width="100">'.hd_e($row["user_username"]).'</td>';
     $s .= '<td width="100" align="right">'.sprintf( "%.2f", $row["task_log_hours"] ) . '</td>';
-    $s .= '<td width="100">'.$task_log_costcodes[$row["task_log_costcode"]].'</td>';
+    $s .= '<td width="100">'.(isset($task_log_costcodes[$row["task_log_costcode"]]) ? hd_e($task_log_costcodes[$row["task_log_costcode"]]) : '').'</td>';
     $s .= '<td>';
 
 // dylan_cuthbert: auto-transation system in-progress, leave these lines
