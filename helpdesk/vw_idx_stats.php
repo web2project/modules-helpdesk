@@ -18,6 +18,7 @@ foreach ($ict as $k => $v) {
     $q->addQuery('item_status, count(item_id)');
     $q->addTable('helpdesk_items');
     $q->addWhere('item_calltype = ' . (int) $k);
+    $q->addWhere($item_perms);
     $q->addGroup('item_status');
     $stats[$k] = $q->loadHashList();
 }
