@@ -169,48 +169,39 @@ class CHelpDesk extends w2p_Core_BaseObject
         return $contact->contact_first_name.' '.$contact->contact_last_name.'||'.$contact->contact_phone.'||'.$contact->contact_email.'||';
     }
 
-    public function delete($oid = null)
+    /**
+     * Removes what belongs to the item once the item itself is deleted:
+     * its status history, watchers and logs. Attached files are kept and
+     * no longer point at the item.
+     */
+    protected function hook_postDelete()
     {
-        $k = $this->_tbl_key;
-        if ($oid) {
-            $this->$k = intval( $oid );
-        }
-        if (!$this->canDelete()) {
-            return $this->_AppUI->_('noDeletePermission');
-        }
-        //load the item first so we can get the item_title for history
-        $this->load($this->item_id);
-        addHistory($this->_tbl, $this->$k, 'delete', $this->item_title, $this->item_project_id);
-        $result = null;
+        $item_id = (int) $this->_old_key;
 
         $q = $this->_getQuery();
-        $q->setDelete($this->_tbl);
-        $q->addWhere($this->_tbl_key . ' = ' . (int) $this->$k);
-        if (!$q->exec()) {
-            $result = $this->_AppUI->_('Delete failed') . ': ' . $this->_tbl . ' ';
-        }
-        $q->clear();
         $q->setDelete('helpdesk_item_status');
-        $q->addWhere('status_item_id = ' . (int) $this->item_id);
-        if (!$q->exec()) {
-            $result .= $this->_AppUI->_('Delete failed') . ': helpdesk_item_status ';
-        }
-        $q->clear();
-        $q->setDelete('helpdesk_item_watchers');
-        $q->addWhere('item_id = ' . (int) $this->item_id);
-        if (!$q->exec()) {
-            $result .= $this->_AppUI->_('Delete failed') . ': helpdesk_item_watchers ';
-        }
-        $q->clear();
-        $q->setDelete('task_log');
-        $q->addWhere('task_log_help_desk_id = ' . (int) $this->item_id);
-        if (!$q->exec()) {
-            $result .= $this->_AppUI->_('Delete failed') . ': task_log ';
-        }
-        $q->clear();
+        $q->addWhere('status_item_id = ' . $item_id);
+        $q->exec();
 
-        return $result;
-  }
+        $q = $this->_getQuery();
+        $q->setDelete('helpdesk_item_watchers');
+        $q->addWhere('item_id = ' . $item_id);
+        $q->exec();
+
+        $q = $this->_getQuery();
+        $q->setDelete('task_log');
+        $q->addWhere('task_log_task = 0');
+        $q->addWhere('task_log_help_desk_id = ' . $item_id);
+        $q->exec();
+
+        $q = $this->_getQuery();
+        $q->addTable('files');
+        $q->addUpdate('file_helpdesk_item', 0);
+        $q->addWhere('file_helpdesk_item = ' . $item_id);
+        $q->exec();
+
+        return parent::hook_postDelete();
+    }
 
 ////////////////////////////////////////////////////////////////////////////////
 

@@ -115,19 +115,12 @@ if ($do_task_log) { // called from HD task log
     $AppUI->setMsg( 'Help Desk Item', UI_MSG_OK );
 
     if ($del) {// to delete an item
-        $hditem->load( $item_id );
-        $hditem->item_updated = $update;
-        if (!$hditem->store()) {
-            $AppUI->setMsg( $msg, UI_MSG_ERROR );
-            $AppUI->redirect();
-        }
-        if ($hditem->delete()) {
-            $AppUI->setMsg( $msg, UI_MSG_ERROR );
-        } else {
+        if ($hditem->delete($item_id)) {
             $AppUI->setMsg( 'deleted', UI_MSG_OK, true );
-            $hditem->log_status(18,'Item '.$AppUI->_('Deleted'),1);
             $AppUI->redirect('m=helpdesk&a=list');
         }
+        $AppUI->setMsg( array_filter($hditem->getError()), UI_MSG_ERROR );
+        $AppUI->redirect('m=helpdesk&a=view&item_id=' . $item_id);
     } else { // edit or new
         if ($new_item) {
             $item_date = new w2p_Utilities_Date();
