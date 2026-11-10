@@ -30,6 +30,20 @@ print w2PshowModuleConfig( $config );
 
 class CSetupHelpDesk extends w2p_System_Setup
 {
+    /**
+     * The value lists the module installs (System Lookup Values), by title.
+     */
+    const SYSVAL_LISTS = array(
+        'HelpDeskPriority' => array('Not Specified', 'Low', 'Normal', 'High'),
+        'HelpDeskSeverity' => array('Not Specified', 'No Impact', 'Low', 'Medium', 'High', 'Critical'),
+        'HelpDeskCallType' => array('Not Specified', 'Incident', 'Feature Request', 'Account Request', 'Complaint', 'Bug', 'User Support'),
+        'HelpDeskSource' => array('Not Specified', 'E-Mail', 'Phone', 'Fax', 'In Person', 'E-Lodged', 'WWW'),
+        'HelpDeskService' => array('Not Specified', 'Linux', 'Unix', 'Solaris', 'Windows 2000', 'Windows XP', 'Other'),
+        'HelpDeskApplic' => array('Not Specified'),
+        'HelpDeskStatus' => array('Unassigned', 'Open', 'Closed', 'On Hold', 'Testing'),
+        'HelpDeskAuditTrail' => array('Created', 'Title', 'Requestor Name', 'Requestor E-mail', 'Requestor Phone', 'Assigned To', 'Notify by e-mail', 'Company', 'Project', 'Call Type', 'Call Source', 'Status', 'Priority', 'Severity', 'Service', 'Application', 'Summary', 'Deadline', 'Deleted'),
+    );
+
     public function install()
     {
         if (!$this->_meetsRequirements()) {
@@ -88,6 +102,15 @@ class CSetupHelpDesk extends w2p_System_Setup
 
         $q = $this->_getQuery();
         foreach ($bulk_sql as $table => $definition) {
+            // Tables and columns left by an earlier install are kept.
+            if (is_int($table)) {
+                preg_match('/`(\w+)`/', $definition[1], $column);
+                if ($this->_columnExists($definition[0], $column[1])) {
+                    continue;
+                }
+            } elseif ($this->_tableExists($table)) {
+                continue;
+            }
             $q->clear();
             if (is_int($table)) {
                 $q->alterTable($definition[0]);
@@ -103,111 +126,24 @@ class CSetupHelpDesk extends w2p_System_Setup
             }
         }
 
-        $i = 0;
-        $priorities = array('Not Specified', 'Low', 'Normal', 'High');
-        foreach ($priorities as $priority) {
-            $q->clear();
+        foreach (self::SYSVAL_LISTS as $title => $values) {
+            // Keep a list left by an earlier install rather than doubling it.
+            $q = $this->_getQuery();
             $q->addTable('sysvals');
-            $q->addInsert('sysval_key_id', 1);
-            $q->addInsert('sysval_title', 'HelpDeskPriority');
-            $q->addInsert('sysval_value', $priority);
-            $q->addInsert('sysval_value_id', $i);
-            $q->exec();
-            $i++;
-        }
-
-        $i = 0;
-        $severities = array('Not Specified', 'No Impact', 'Low', 'Medium', 'High', 'Critical');
-        foreach ($severities as $severity) {
-            $q->clear();
-            $q->addTable('sysvals');
-            $q->addInsert('sysval_key_id', 1);
-            $q->addInsert('sysval_title', 'HelpDeskSeverity');
-            $q->addInsert('sysval_value', $severity);
-            $q->addInsert('sysval_value_id', $i);
-            $q->exec();
-            $i++;
-        }
-
-        $i = 0;
-        $types = array('Not Specified', 'Incident', 'Feature Request', 'Account Request', 'Complaint', 'Bug', 'User Support');
-        foreach ($types as $type) {
-            $q->clear();
-            $q->addTable('sysvals');
-            $q->addInsert('sysval_key_id', 1);
-            $q->addInsert('sysval_title', 'HelpDeskCallType');
-            $q->addInsert('sysval_value', $type);
-            $q->addInsert('sysval_value_id', $i);
-            $q->exec();
-            $i++;
-        }
-
-        $i = 0;
-        $sources = array('Not Specified', 'E-Mail', 'Phone', 'Fax', 'In Person', 'E-Lodged', 'WWW');
-        foreach ($sources as $source) {
-            $q->clear();
-            $q->addTable('sysvals');
-            $q->addInsert('sysval_key_id', 1);
-            $q->addInsert('sysval_title', 'HelpDeskSource');
-            $q->addInsert('sysval_value', $source);
-            $q->addInsert('sysval_value_id', $i);
-            $q->exec();
-            $i++;
-        }
-
-        $i = 0;
-        $services = array('Not Specified', 'Linux', 'Unix', 'Solaris', 'Windows 2000', 'Windows XP', 'Other');
-        foreach ($services as $service) {
-            $q->clear();
-            $q->addTable('sysvals');
-            $q->addInsert('sysval_key_id', 1);
-            $q->addInsert('sysval_title', 'HelpDeskService');
-            $q->addInsert('sysval_value', $service);
-            $q->addInsert('sysval_value_id', $i);
-            $q->exec();
-            $i++;
-        }
-
-        $i = 0;
-        // Administrators add their own applications under System Lookup Values.
-        $applications = array('Not Specified');
-        foreach ($applications as $application) {
-            $q->clear();
-            $q->addTable('sysvals');
-            $q->addInsert('sysval_key_id', 1);
-            $q->addInsert('sysval_title', 'HelpDeskApplic');
-            $q->addInsert('sysval_value', $application);
-            $q->addInsert('sysval_value_id', $i);
-            $q->exec();
-            $i++;
-        }
-
-        $i = 0;
-        $statuses = array('Unassigned', 'Open', 'Closed', 'On Hold', 'Testing');
-        foreach ($statuses as $status) {
-            $q->clear();
-            $q->addTable('sysvals');
-            $q->addInsert('sysval_key_id', 1);
-            $q->addInsert('sysval_title', 'HelpDeskStatus');
-            $q->addInsert('sysval_value', $status);
-            $q->addInsert('sysval_value_id', $i);
-            $q->exec();
-            $i++;
-        }
-
-        $i = 0;
-        $audittrails = array('Created', 'Title', 'Requestor Name', 'Requestor E-mail', 'Requestor Phone', 'Assigned To',
-                            'Notify by e-mail', 'Company', 'Project', 'Call Type', 'Call Source', 'Status', 'Priority',
-                            'Severity', 'Service', 'Application', 'Summary', 'Deadline', 'Deleted');
-        foreach ($audittrails as $audittrail) {
-            $q->clear();
-            $q->addTable('sysvals');
-            $q->addInsert('sysval_key_id', 1);
-            $q->addInsert('sysval_title', 'HelpDeskAuditTrail');
-            $q->addInsert('sysval_value', $audittrail);
-            $q->addInsert('sysval_value_id', $i);
-            $q->exec();
-            $i++;
+            $q->addQuery('COUNT(*)');
+            $q->addWhere('sysval_title = ' . $q->quote($title));
+            if ((int) $q->loadResult()) {
+                continue;
+            }
+            foreach ($values as $id => $value) {
+                $q = $this->_getQuery();
+                $q->addTable('sysvals');
+                $q->addInsert('sysval_key_id', 1);
+                $q->addInsert('sysval_title', $title);
+                $q->addInsert('sysval_value', $value);
+                $q->addInsert('sysval_value_id', $id);
+                $q->exec();
+            }
         }
 
         return $this->_perms->registerModule('Help Desk', 'helpdesk');
@@ -228,19 +164,9 @@ class CSetupHelpDesk extends w2p_System_Setup
             $q->exec();
         }
 
-        $q = new w2p_Database_Query;
-        $q->addQuery('syskey_id');
-        $q->addTable('syskeys');
-        $q->addWhere('syskey_name = \'HelpDeskList\'');
-        $id = (int) $q->loadResult();
-
-        $q->clear();
-        $q->setDelete('syskeys');
-        $q->addWhere('syskey_id = ' . $id);
-        $q->exec();
-        $q->clear();
+        $q = $this->_getQuery();
         $q->setDelete('sysvals');
-        $q->addWhere('sysval_key_id = ' . $id);
+        $q->addWhere("sysval_title IN ('" . implode("', '", array_keys(self::SYSVAL_LISTS)) . "')");
         $q->exec();
 
         // Removes the module's settings and its permissions entry; the core
