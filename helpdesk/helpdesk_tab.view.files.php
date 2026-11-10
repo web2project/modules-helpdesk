@@ -7,7 +7,7 @@ GLOBAL $AppUI, $project_id, $task_id, $helpdesk_id, $deny, $canRead, $canEdit, $
 
 global $allowed_folders_ary, $denied_folders_ary, $limited;
 
-$cfObj = new CFileFolder();
+$cfObj = new CFile_Folder();
 $allowed_folders_ary = $cfObj->getAllowedRecords($AppUI->user_id);
 $denied_folders_ary = $cfObj->getDeniedRecords($AppUI->user_id);
 
