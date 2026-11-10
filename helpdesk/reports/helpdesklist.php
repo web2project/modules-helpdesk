@@ -160,8 +160,8 @@ if ($do_report) {
   $q->addWhere('ac.contact_id = au.user_contact');
 
 	if (!$log_all) {
-    $q->addWhere('hi.item_created >= "' . $start_date->format(FMT_DATETIME_MYSQL) . '"');
-    $q->addWhere('hi.item_created <= "' . $end_date->format(FMT_DATETIME_MYSQL) . '"');
+    $q->addWhere('hi.item_created >= \'' . $AppUI->convertToSystemTZ($start_date->format(FMT_DATETIME_MYSQL)) . '\'');
+    $q->addWhere('hi.item_created <= \'' . $AppUI->convertToSystemTZ($end_date->format(FMT_DATETIME_MYSQL)) . '\'');
 	}
 
 	$obj = new CTask;
@@ -197,7 +197,7 @@ if ($do_report) {
 	$ist = w2PgetSysVal('HelpDeskStatus');
 	$ipr = w2PgetSysVal('HelpDeskPriority');
 	foreach ($Task_List as $Tasks) {
-		$log_date = new w2p_Utilities_Date( $Tasks['item_created'] );
+		$log_date = hd_user_date( $Tasks['item_created'] );
     // One sysval row per value since v3; look them up by id.
     $Log_Status = array('item_status_desc' => isset($ist[$Tasks['item_status']]) ? $AppUI->_($ist[$Tasks['item_status']]) : '');
 		if (!isset($ist[$Tasks['item_status']]) || 'Closed' != $ist[$Tasks['item_status']]) {

@@ -126,7 +126,7 @@ if (!$hditem) {
     <td valign="top" width="50%" colspan="2">
       <strong><?php echo $AppUI->_('Item Details')?>  </strong>
        <?php if ($hditem["item_deadline"]!=NULL) {
-              $date3 = new w2p_Utilities_Date( $hditem['item_deadline'] );
+              $date3 = hd_user_date( $hditem['item_deadline'] );
         echo "<a title='Deadline: ".$date3->format($format)."'>(";
         echo get_due_time($hditem["item_deadline"]);
         echo ")</a>";
@@ -142,7 +142,7 @@ if (!$hditem) {
     <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Item Created')?>:</td>
     <td class="hilite" width="100%"><?php
     if ($hditem["item_created"]!=NULL) {
-        $date1 = new w2p_Utilities_Date( $hditem['item_created'] );
+        $date1 = hd_user_date( $hditem['item_created'] );
         echo $date1->format($format);
         } else echo "N/A";
 
@@ -205,10 +205,10 @@ if (!$hditem) {
         <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Item Updated')?>:</td>
         <td class="hilite" width="100%">
     <?php if ($hditem["item_updated"]!=NULL) {
-        $date2 = new w2p_Utilities_Date( $hditem['item_updated'] );
+        $date2 = hd_user_date( $hditem['item_updated'] );
         echo $date2->format($format);
         } elseif ($hditem["item_modified"]!=NULL) {
-            $date2 = new w2p_Utilities_Date( $hditem['item_modified'] );
+            $date2 = hd_user_date( $hditem['item_modified'] );
             echo $date2->format($format);
         } else echo "Unknown";
 

@@ -66,12 +66,10 @@ if (!@$hditem["item_company_id"] && $HELPDESK_CONFIG['default_company_current_co
 
 $df = $AppUI->getPref('SHDATEFORMAT');
 $tf = $AppUI->getPref('TIMEFORMAT');
-$item_date = new w2p_Utilities_Date( $hditem["item_created"] );
-$deadline_date = new w2p_Utilities_Date( $hditem["item_deadline"] );
-$tc = $item_date->format( "$df $tf" );
-
-$dateNow = new w2p_Utilities_Date();
-$dateNowSQL = $dateNow->format( FMT_DATETIME_MYSQL );
+// Item dates are UTC; CTask::store() expects the user's time and converts.
+$nowQuery = new w2p_Database_Query;
+$nowUTC = $nowQuery->dbfnNowWithTZ();
+$dateNowSQL = $AppUI->formatTZAwareTime($nowUTC, FMT_DATETIME_MYSQL);
 
 $newTask = new CTask();
 $ref_task ="This task was created from Helpdesk item #".$item_id.".\n";
@@ -85,7 +83,7 @@ if (@$hditem["item_priority"]==0 || @$hditem["item_priority"]==2) {
     $taskPrio=1;
 }
 
-$hditem["item_deadline"] = (isset($hditem["item_deadline"])) ? $hditem["item_deadline"] : $dateNowSQL;
+$hditem["item_deadline"] = (isset($hditem["item_deadline"])) ? $AppUI->formatTZAwareTime($hditem["item_deadline"], FMT_DATETIME_MYSQL) : $dateNowSQL;
 
 $taskInfo= array( "task_id"=>0,
     "task_name"=> @$hditem["item_title"],
@@ -115,7 +113,7 @@ if (is_array($result)) {
     $ref_hd.="Link: ".$w2Pconfig['base_url']."/index.php?m=tasks&a=view&task_id=".$newTask->task_id."\n";
     $ref_hd.="---------------------------\n";
     $org_hditem->item_status=2;
-    $org_hditem->item_updated=$dateNowSQL;
+    $org_hditem->item_updated=$nowUTC;
     $org_hditem->item_summary=$ref_hd.$org_hditem->item_summary;
     $result = $org_hditem->store();
     if (is_array($result)) {

@@ -523,7 +523,7 @@ foreach ($rows as $row) {
 
 
   // KZHAO: Display the creation date
-  $date = new w2p_Utilities_Date( $row['item_created'] );
+  $date = hd_user_date( $row['item_created'] );
   //Check whether the creation date is available
   if ($row['item_created']==NULL) {
     $s .= $CR . "<td nowrap><a title='Unknown'>N/A</a></td>";
@@ -568,12 +568,12 @@ foreach ($rows as $row) {
   $s .= $CR . '<td align="center" nowrap>' . $AppUI->_($ipr[@$row['item_priority']]) . '</td>';
 
   // Display the date of updating
-  $dateu = new w2p_Utilities_Date( $row['item_updated'] );
+  $dateu = hd_user_date( $row['item_updated'] );
   //Check which date is available
   if ($row['item_updated']!=NULL) {
     $s .= $CR . "<td align='center' nowrap><a title='".@$dateu->format($format)."'>".get_time_ago($row['item_updated'])."</a></td>";
   } elseif ($row['item_modified']!=NULL) {
-    $dateu = new w2p_Utilities_Date( $row['item_modified'] );
+    $dateu = hd_user_date( $row['item_modified'] );
     $s .= $CR . "<td align='center' nowrap><a title='".@$dateu->format($format)."'>".get_time_ago($row['item_modified'])."</a></td>";
   } else {
     $s .= $CR . "<td align='center' nowrap><a title='Unknown'>N/A</a></td>";
@@ -584,7 +584,7 @@ foreach ($rows as $row) {
   if ($ist[@$row['item_status']]=='Close') {
 
   } elseif ($row['item_deadline']!=NULL) {
-    $dl=new w2p_Utilities_Date ($row['item_deadline']);
+    $dl=hd_user_date($row['item_deadline']);
     $s .= $CR . "<td align='center' nowrap><a title='".@$dl->format($format)."'>".get_due_time($row['item_deadline'],1)."</a></td>";
   } else {
     $s .= $CR . "<td align='center' nowrap><a title='Unknown'>N/A</a></td>";

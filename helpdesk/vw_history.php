@@ -90,7 +90,7 @@ $last_date = "";
 
 if (is_array($status_log)) {
   foreach ($status_log as $log) {
-    $log_date = new w2p_Utilities_Date($log['status_date']);
+    $log_date = hd_user_date($log['status_date']);
     $date = $log_date->format( $df );
     if ($date!=$last_date) {
       $last_date = $date;

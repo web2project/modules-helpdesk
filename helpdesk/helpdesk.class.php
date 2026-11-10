@@ -489,7 +489,7 @@ class CHelpDesk extends w2p_Core_BaseObject
         $q->addTable('helpdesk_item_status');
         $q->addInsert('status_item_id', (int) $this->item_id);
         $q->addInsert('status_code', (int) $audit_code);
-        $q->addInsert('status_date', 'NOW()', false, true);
+        $q->addInsert('status_date', $q->dbfnNowWithTZ());
         $q->addInsert('status_modified_by', (int) $this->_AppUI->user_id);
         $q->addInsert('status_comment', $comment);
         if (!$q->exec()) {

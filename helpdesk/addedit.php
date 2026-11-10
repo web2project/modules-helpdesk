@@ -152,9 +152,9 @@ $titleBlock->show();
 if ($item_id) {
   $df = $AppUI->getPref('SHDATEFORMAT');
   $tf = $AppUI->getPref('TIMEFORMAT');
-  $item_date = new w2p_Utilities_Date( $hditem["item_created"] );
+  $item_date = hd_user_date( $hditem["item_created"] );
   $deadline_date = intval($hditem["item_deadline"]) ?
-        new w2p_Utilities_Date($hditem["item_deadline"]) : new w2p_Utilities_Date();
+        hd_user_date($hditem["item_deadline"]) : new w2p_Utilities_Date();
   $tc = $item_date->format( "$df $tf" );
 } else {
   $item_date = new w2p_Utilities_Date();

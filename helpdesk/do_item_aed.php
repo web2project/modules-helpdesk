@@ -140,7 +140,8 @@ if ($do_task_log) { // called from HD task log
         if (preg_match('/^(\d{8}|\d{4}-\d{2}-\d{2})/', $deadline)) {
             $dl = new w2p_Utilities_Date($deadline);
             $dl->setTime(23,59,59);
-            $hditem->item_deadline = $dl->format( FMT_DATETIME_MYSQL );
+            // End of the chosen day for the user, stored in UTC like the other item dates.
+            $hditem->item_deadline = $AppUI->convertToSystemTZ($dl->format( FMT_DATETIME_MYSQL ));
         } else {
             $hditem->item_deadline = null;
         }

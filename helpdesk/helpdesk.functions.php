@@ -12,6 +12,17 @@ function hd_e($value)
 }
 
 /**
+ * A date the module stored in UTC, as a w2p_Utilities_Date in the current
+ * user's time zone, for display.
+ */
+function hd_user_date($utc)
+{
+    global $AppUI;
+
+    return new w2p_Utilities_Date($AppUI->formatTZAwareTime($utc, FMT_DATETIME_MYSQL));
+}
+
+/**
  * An item's title for display, after its ticket number: the configured
  * prefix (e.g. 'HD-%05d') formatted with the item id. Titles that already
  * start with their number (as older versions saved them) aren't prefixed
@@ -634,13 +645,13 @@ function vw_idx_handler($type)
                able to retrieve a full name */
 
             if ($row[$date_field_name]) {
-                $date = new w2p_Utilities_Date( $row[$date_field_name] );
+                $date = hd_user_date( $row[$date_field_name] );
                 $tc = $date->format( $format );
             } else {
                 $tc = ' ';
             }
             if ($row['status_date']) {
-                $datesd = new w2p_Utilities_Date( $row['status_date'] );
+                $datesd = hd_user_date( $row['status_date'] );
                 $sd = $datesd->format( $format );
             } else {
                 $sd = ' ';
