@@ -6,7 +6,7 @@ if (!defined('W2P_BASE_DIR')) {
 /* Help Desk module definitions */
 $config = array();
 $config['mod_name'] = 'HelpDesk';
-$config['mod_version'] = '0.8';
+$config['mod_version'] = '5.0';
 $config['mod_directory'] = 'helpdesk';
 $config['mod_setup_class'] = 'CSetupHelpDesk';
 $config['mod_type'] = 'user';
@@ -19,6 +19,10 @@ $config['mod_main_class'] = 'CHelpDesk'; // the name of the PHP class used by th
 $config['permissions_item_table'] = 'helpdesk_items';
 $config['permissions_item_label'] = 'item_title';
 $config['permissions_item_field'] = 'item_id';
+$config['requirements'] = array(
+    array('require' => 'web2project', 'comparator' => '>=', 'version' => '5'),
+    array('require' => 'php',         'comparator' => '>=', 'version' => '8.3'),
+);
 
 if (@$a == 'setup') {
 print w2PshowModuleConfig( $config );
@@ -28,7 +32,10 @@ class CSetupHelpDesk extends w2p_System_Setup
 {
     public function install()
     {
-        $success = true;
+        if (!$this->_meetsRequirements()) {
+            return false;
+        }
+
         $bulk_sql['helpdesk_items'] = "(
             `item_id` int(11) unsigned NOT NULL auto_increment,
             `item_title` varchar(64) NOT NULL default '',
@@ -89,7 +96,11 @@ class CSetupHelpDesk extends w2p_System_Setup
                 $q->createTable($table);
                 $q->createDefinition($definition);
             }
-            $q->exec();
+            if (!$q->exec()) {
+                $this->_errors[] = 'Help Desk install failed: ' . (is_int($table) ? $definition[0] : $table)
+                    . ': ' . (new w2p_Database_Connection($GLOBALS['db']))->error();
+                return false;
+            }
         }
 
         $i = 0;
@@ -199,16 +210,11 @@ class CSetupHelpDesk extends w2p_System_Setup
             $i++;
         }
 
-        global $AppUI;
-        $perms = $AppUI->acl();
-
-        return $perms->registerModule('Help Desk', 'helpdesk');
+        return $this->_perms->registerModule('Help Desk', 'helpdesk');
     }
 
     public function remove()
     {
-        $success = true;
-
         $q = $this->_getQuery();
         foreach (array('helpdesk_items', 'helpdesk_item_status', 'helpdesk_item_watchers') as $table) {
             $q->clear();
@@ -237,93 +243,110 @@ class CSetupHelpDesk extends w2p_System_Setup
         $q->addWhere('sysval_key_id = ' . $id);
         $q->exec();
 
-        $q = new w2p_Database_Query;
-        $q->setDelete('modules');
-        $q->addWhere("mod_directory = 'helpdesk'");
-        $q->exec();
-
-        return $success;
+        // Removes the module's settings and its permissions entry; the core
+        // removes the modules row.
+        return parent::remove();
     }
 
+    /**
+     * Upgrades an installation of 0.3 or later to this version. Each step
+     * checks the schema first, so it can be run again after a failure.
+     */
     public function upgrade($old_version)
     {
-        $success = true;
+        if (!$this->_meetsRequirements()) {
+            return false;
+        }
+        if (version_compare($old_version, '0.3', '<')) {
+            $this->_errors[] = 'Help Desk ' . $old_version . ' is too old to upgrade. Upgrade it to 0.8 under web2project 3 or 4 first.';
+            return false;
+        }
 
-        switch ($old_version) {
-            case 0.2:
-                // Version 0.3 features new permissions
-                break;
-            case 0.3:
-                // Version 0.31 includes new watchers functionality
-                $sql = "
-                    CREATE TABLE helpdesk_item_watchers (
+        // 0.31: watchers
+        if (!$this->_tableExists('helpdesk_item_watchers')) {
+            if (!$this->_execSql("CREATE TABLE `helpdesk_item_watchers` (
                     `item_id` int(11) NOT NULL default '0',
                     `user_id` int(11) NOT NULL default '0',
                     `notify` char(1) NOT NULL default ''
-                    ) TYPE=MyISAM";
-                if (!$this->_execSql($sql)) {
-                    return false;
-                }
-            case 0.31:
-                $sql = "ALTER TABLE files ADD COLUMN file_helpdesk_item int(11) DEFAULT 0;";
-                $this->_execSql($sql);
-                $sql = "
-                    ALTER TABLE `helpdesk_items`
-                    CHANGE `item_os` `item_service` varchar(48) NOT NULL default '',
-                    ADD `item_updated` datetime default NULL,
-                    ADD `item_deadline` datetime default NULL,
-                    ADD `item_task_id` int(11) default '0'";
-
-                if (!$this->_execSql($sql)) {
-                    return false;
-                }
-
-                $sql = "SELECT `item_id` FROM helpdesk_items";
-                $rows = $this->_loadSql($sql);
-                $sql = '';
-                foreach ($rows as $row) {
-                    $sql = "SELECT MAX(status_date) status_date FROM helpdesk_item_status WHERE status_item_id =".$row['item_id'];
-                    $sdrow = $this->_loadSql($sql);
-
-                    $sql = '';
-                    $sql = "UPDATE `helpdesk_items`
-                    SET `item_updated`='".$sdrow[0]['status_date']."'
-                    WHERE `item_id`=".$row['item_id'];
-                    if (!$this->_execSql($sql)) {
-                        return false;
-                    }
-                }
-                break;
-            case 0.4:
-                $sql = "ALTER TABLE `helpdesk_items`
-                    CHANGE `item_os` `item_service` varchar(48) NOT NULL default '',
-                    ADD `item_deadline` datetime default NULL,
-                    ADD `item_task_id` int(11) default '0'";
-                //???: Should this query actually get applied? - caseydk
-                break;
-            case 0.6:
-                $sql = "ALTER TABLE `helpdesk_items`
-                CHANGE `item_os` `item_service` varchar(48) NOT NULL default '',
-                ADD `item_task_id` int(11) default '0'";
-                if (!$this->_execSql($sql)) {
-                    return false;
-                }
-                break;
-            case 0.8:
-                $sql = "UPDATE `modules` SET `mod_main_class` = 'CHelpDesk'
-                    WHERE `mod_main_class` = 'CHelpDeskItem";
-                if (!$this->_execSql($sql)) {
-                    return false;
-                }
-                break;
-            default:
-                $success = 0;
+                    ) ENGINE=MyISAM")) {
+                return false;
+            }
+        }
+        if (!$this->_columnExists('files', 'file_helpdesk_item')
+                && !$this->_execSql("ALTER TABLE `files` ADD COLUMN `file_helpdesk_item` int(11) DEFAULT 0")) {
+            return false;
         }
 
-        global $AppUI;
-        $perms = $AppUI->acl();
+        // 0.4 - 0.6: renamed and new item columns
+        if ($this->_columnExists('helpdesk_items', 'item_os')
+                && !$this->_execSql("ALTER TABLE `helpdesk_items` CHANGE `item_os` `item_service` varchar(48) NOT NULL default ''")) {
+            return false;
+        }
+        $columns = array('item_updated' => 'datetime default NULL', 'item_deadline' => 'datetime default NULL',
+            'item_task_id' => "int(11) default '0'");
+        foreach ($columns as $column => $definition) {
+            if (!$this->_columnExists('helpdesk_items', $column)
+                    && !$this->_execSql("ALTER TABLE `helpdesk_items` ADD `$column` $definition")) {
+                return false;
+            }
+        }
 
-        return $perms->registerModule('Help Desk', 'helpdesk');
+        // 0.8: class name, and the Application list that was never installed
+        if (!$this->_execSql("UPDATE `modules` SET `mod_main_class` = 'CHelpDesk' WHERE `mod_main_class` = 'CHelpDeskItem'")) {
+            return false;
+        }
+        $q = $this->_getQuery();
+        $q->addTable('sysvals');
+        $q->addQuery('COUNT(*)');
+        $q->addWhere("sysval_title = 'HelpDeskApplic'");
+        if (!(int) $q->loadResult()) {
+            $q = $this->_getQuery();
+            $q->addTable('sysvals');
+            $q->addInsert('sysval_key_id', 1);
+            $q->addInsert('sysval_title', 'HelpDeskApplic');
+            $q->addInsert('sysval_value', 'Not Specified');
+            $q->addInsert('sysval_value_id', 0);
+            $q->exec();
+        }
+
+        // 5.0: deadlines and status history were saved in the server's time
+        // and are now kept in UTC, like the other item dates.
+        if (version_compare($old_version, '5.0', '<')) {
+            $systemTZ = w2PgetConfig('system_timezone', 'UTC');
+            $systemTZ = ('' == $systemTZ) ? 'UTC' : $systemTZ;
+            $toUTC = function ($datetime) use ($systemTZ) {
+                $ts = new DateTime($datetime, new DateTimeZone($systemTZ));
+                $ts->setTimezone(new DateTimeZone('UTC'));
+                return $ts->format('Y-m-d H:i:s');
+            };
+            $updates = array(
+                array('helpdesk_items', 'item_id', 'item_deadline'),
+                array('helpdesk_item_status', 'status_id', 'status_date'),
+            );
+            foreach ($updates as $update) {
+                list($table, $key, $column) = $update;
+                foreach ($this->_loadSql("SELECT `$key`, `$column` FROM `$table` WHERE `$column` IS NOT NULL") as $row) {
+                    $q = $this->_getQuery();
+                    $q->addTable($table);
+                    $q->addUpdate($column, $toUTC($row[$column]));
+                    $q->addWhere("$key = " . (int) $row[$key]);
+                    $q->exec();
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private function _tableExists($table)
+    {
+        return count($this->_loadSql("SHOW TABLES LIKE '" . $table . "'")) > 0;
+    }
+
+    private function _columnExists($table, $column)
+    {
+        return $this->_tableExists($table)
+            && count($this->_loadSql("SHOW COLUMNS FROM `" . $table . "` LIKE '" . $column . "'")) > 0;
     }
 
     /**
@@ -336,7 +359,12 @@ class CSetupHelpDesk extends w2p_System_Setup
     {
         global $db;
 
-        return (bool) $db->Execute($sql);
+        if ($db->Execute($sql)) {
+            return true;
+        }
+        $this->_errors[] = 'Help Desk upgrade failed: ' . $db->ErrorMsg();
+
+        return false;
     }
 
     /**
