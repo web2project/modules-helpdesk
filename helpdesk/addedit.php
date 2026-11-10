@@ -164,7 +164,6 @@ if ($item_id) {
 }
 
 ?>
-<script src="./lib/jquery/jquery.js" type="text/javascript"></script>
 <script language="javascript" type="text/javascript">
 function submitIt()
 {
