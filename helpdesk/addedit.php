@@ -215,7 +215,7 @@ function popContactDialog()
     print "\nvar company_id = ";
     print $compId . ";";
 ?>
-    var selected_contacts_id = $('item_requestor_id').value;
+    var selected_contacts_id = $('#item_requestor_id').val();
 // J: fix error populating ticket
     if (selected_contacts_id == undefined) {selected_contacts_id=""};
 //
@@ -251,6 +251,7 @@ function setRequestor(key, uid)
         type: 'POST',
         url: 'index.php?m=helpdesk',
         data: { dosql: 'do_contact_lookup',
+                __nonce: '<?php echo $AppUI->getFormToken(); ?>',
                 suppressHeaders: '1', contact_id: keyrray[0]},
         success: function (response) {
             var values = response.split('||');
