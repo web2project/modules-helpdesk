@@ -73,6 +73,13 @@ class CHelpDesk extends w2p_Core_BaseObject
     public $item_updated = NULL;
     public $item_deadline =NULL;
 
+    /**
+     * What the add/edit form submitted besides the item's own fields (see
+     * setSubmission()). Only a store() from that form records history,
+     * creation logs, attachments and watchers.
+     */
+    protected $_submission = null;
+
     public function __construct()
     {
         parent::__construct('helpdesk_items', 'item_id','helpdesk');
@@ -163,6 +170,116 @@ class CHelpDesk extends w2p_Core_BaseObject
      * its status history, watchers and logs. Attached files are kept and
      * no longer point at the item.
      */
+    /**
+     * Passes what the add/edit form submitted besides the item's fields, for
+     * the next store():
+     *   log_hours, log_costcode  the creation log of a new item
+     *   upload                   an entry of $_FILES to attach, or null
+     *   watchers                 comma-separated user ids
+     *   notify                   whether to e-mail new watchers
+     */
+    public function setSubmission(array $submission)
+    {
+        $this->_submission = $submission + array('log_hours' => 0, 'log_costcode' => '',
+            'upload' => null, 'watchers' => '', 'notify' => 0);
+    }
+
+    protected function hook_preUpdate()
+    {
+        if (null !== $this->_submission) {
+            // Records and announces what changed, against the stored item.
+            $this->log_status_changes();
+        }
+
+        return parent::hook_preUpdate();
+    }
+
+    protected function hook_postCreate()
+    {
+        if (null !== $this->_submission) {
+            $this->log_status(0, $this->_AppUI->_('Ticket') . ' ' . $this->_AppUI->_('Created'), '', 1);
+
+            $log = new CHelpDesk_Log();
+            $log->bind(array('task_log_id' => 0,
+                'task_log_help_desk_id' => $this->item_id,
+                'task_log_name' => 'Item Created: ' . $this->item_title,
+                'task_log_date' => $this->item_created,
+                'task_log_description' => $this->item_title,
+                'task_log_hours' => $this->_submission['log_hours'],
+                'task_log_costcode' => $this->_submission['log_costcode']));
+            if (!$log->store()) {
+                $this->_AppUI->setMsg(array_filter($log->getError()), UI_MSG_ERROR, true);
+            }
+        }
+
+        return parent::hook_postCreate();
+    }
+
+    protected function hook_postStore()
+    {
+        $result = parent::hook_postStore();
+
+        if (null !== $this->_submission) {
+            $submission = $this->_submission;
+            $this->_submission = null;
+
+            if ($submission['upload']) {
+                $this->attachUpload($submission['upload']);
+            }
+            doWatchers($submission['watchers'], $this, $submission['notify']);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Saves an uploaded file as a project file linked to this item, and adds
+     * its link to the summary.
+     */
+    protected function attachUpload(array $upload)
+    {
+        $file = new CFile();
+        $file->file_version = 1;
+        $file->file_category = 0;
+        $file->file_parent = 0;
+        $file->file_project = (int) $this->item_project_id;
+        $file->file_task = (int) $this->item_task_id;
+        $file->file_owner = $this->_AppUI->user_id;
+        $file->file_description = $this->_AppUI->_('This file is associated with helpdesk item') . ' ' . $this->item_id . ' (' . $this->item_title . ')';
+        $file->file_name = $upload['name'];
+        $file->file_type = $upload['type'];
+        $file->file_size = (int) $upload['size'];
+        if (!$file->moveTemp($upload)) {
+            $this->_AppUI->setMsg('File could not be written', UI_MSG_ERROR, true);
+            return false;
+        }
+        if (!$file->store()) {
+            @unlink(W2P_BASE_DIR . '/files/' . (int) $file->file_project . '/' . $file->file_real_filename);
+            $this->_AppUI->setMsg(array_filter($file->getError()), UI_MSG_ERROR, true);
+            return false;
+        }
+
+        // CFile has no Help Desk field, so link the file to the item here.
+        $q = $this->_getQuery();
+        $q->addTable('files');
+        $q->addUpdate('file_helpdesk_item', (int) $this->item_id);
+        $q->addWhere('file_id = ' . (int) $file->file_id);
+        $q->exec();
+
+        // add the link of the file to the description of the helpdesk item
+        $info = "\n------------------\n" . $this->_AppUI->_('Associated File Name:') . ' ' . $file->file_name;
+        $info .= "  Link: " . w2PgetConfig('base_url') . "/fileviewer.php?file_id=" . $file->file_id;
+        $info .= "\n------------------\n";
+        $this->item_summary = $this->item_summary . $info;
+        $q = $this->_getQuery();
+        $q->addTable('helpdesk_items');
+        $q->addUpdate('item_summary', $this->item_summary);
+        $q->addWhere('item_id = ' . (int) $this->item_id);
+        $q->exec();
+
+        return true;
+    }
+
     protected function hook_postDelete()
     {
         $item_id = (int) $this->_old_key;
@@ -336,8 +453,8 @@ class CHelpDesk extends w2p_Core_BaseObject
   {
     global $ist, $ict, $ics, $ios, $iap, $ipr, $isv;
     helpdesk_load_sysvals();
-    if (w2PgetParam( $_POST, "item_id")) {
-       $item_id = (int) w2PgetParam( $_POST, "item_id");
+    if ((int) $this->item_id) {
+       $item_id = (int) $this->item_id;
        $hditem = new CHelpDesk();
        $hditem->load($item_id);
 

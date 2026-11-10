@@ -14,7 +14,6 @@ $item_id = (int) w2PgetParam( $_POST, 'item_id', 0 );
 $do_task_log = w2PgetParam( $_POST, 'task_log', 0 );
 $deadline = trim((string) w2PgetParam( $_POST, 'item_deadline', '' ));
 
-$new_item = !($item_id>0);
 // Item dates are stored in UTC, like item_created and item_modified.
 $nowQuery = new w2p_Database_Query;
 $update = $nowQuery->dbfnNowWithTZ();
@@ -97,55 +96,15 @@ if ($do_task_log) { // called from HD task log
     $AppUI->redirect("m=helpdesk&a=view&item_id=$item_id&tab=0");
 } else {  // for creating or editting Helpdesk items
 
-    $hditem = new CHelpDesk();
-    if ( !$hditem->bind( $_POST )) {
-        $AppUI->setMsg( $hditem->error, UI_MSG_ERROR );
-        $AppUI->redirect('m=helpdesk&a=view&item_id=' . $hditem->item_id);
-    }
-
-    if ($del) {
-        $allowed = $item_id && $hditem->canDelete(null, $item_id);
-    } else {
-        $allowed = $hditem->canAddEdit();
-    }
+    $probe = new CHelpDesk();
+    $probe->item_id = $item_id;
+    $allowed = $del ? ($item_id && $probe->canDelete(null, $item_id)) : $probe->canAddEdit();
     if (!$allowed) {
         $AppUI->redirect(ACCESS_DENIED);
     }
 
-    $AppUI->setMsg( 'Help Desk Item', UI_MSG_OK );
-
-    if ($del) {// to delete an item
-        if ($hditem->delete($item_id)) {
-            $AppUI->setMsg( 'deleted', UI_MSG_OK, true );
-            $AppUI->redirect('m=helpdesk&a=list');
-        }
-        $AppUI->setMsg( array_filter($hditem->getError()), UI_MSG_ERROR );
-        $AppUI->redirect('m=helpdesk&a=view&item_id=' . $item_id);
-    } else { // edit or new
-        if ($new_item) {
-            $item_date = new w2p_Utilities_Date();
-            $idate = $item_date->format( FMT_DATETIME_MYSQL );
-            $hditem->item_created = $idate;
-            $hditem->item_updated = $update;
-            $hditem->item_notify = $notify_all;
-        } else {
-            $hditem->item_notify = $notify_all;
-            $hditem->item_updated = $update;
-            $status_log_msg = $hditem->log_status_changes();
-        }
-
-        //KZHAO  8-10-2006
-        // get the deadline for the HD item
-        // No date chosen leaves the deadline empty (NULL), not today.
-        if (preg_match('/^(\d{8}|\d{4}-\d{2}-\d{2})/', $deadline)) {
-            $dl = new w2p_Utilities_Date($deadline);
-            $dl->setTime(23,59,59);
-            // End of the chosen day for the user, stored in UTC like the other item dates.
-            $hditem->item_deadline = $AppUI->convertToSystemTZ($dl->format( FMT_DATETIME_MYSQL ));
-        } else {
-            $hditem->item_deadline = null;
-        }
-
+    $data = $_POST;
+    if (!$del) {
         // Kang: 3-15-2007
         // file uploading: checked here, saved once the item has an id
         $upload = (isset($_FILES['hdfile']['name']) && '' != $_FILES['hdfile']['name']) ? $_FILES['hdfile'] : null;
@@ -155,72 +114,41 @@ if ($do_task_log) { // called from HD task log
             }
             if (UPLOAD_ERR_OK != $upload['error'] || $upload['size'] < 1) {
                 $AppUI->setMsg( 'Upload file size is zero. Process aborted.', UI_MSG_ERROR );
-                $AppUI->redirect('m=helpdesk' . ($hditem->item_id ? '&a=view&item_id=' . (int) $hditem->item_id : ''));
+                $AppUI->redirect('m=helpdesk' . ($item_id ? '&a=view&item_id=' . $item_id : ''));
             }
         }
 
-        if (!$hditem->store()) {
-            $errors = array_filter($hditem->getError());
-            $AppUI->setMsg( $errors ? $errors : 'Access Denied', UI_MSG_ERROR, true );
-            $AppUI->redirect('m=helpdesk' . ($item_id ? '&a=view&item_id=' . $item_id : ''));
-        } else {
-            if ($new_item) {
-                // new item creation
-                $status_log_msg = $hditem->log_status(0,$AppUI->_('Ticket').' '.$AppUI->_('Created'),'',1);
-                //Lets create a log for the item creation:
-                $obj = new CHelpDesk_Log();
-                $new_item_log = array('task_log_id' => 0,
-                    'task_log_help_desk_id' => $hditem->item_id,
-                    'task_log_name' => 'Item Created: ' . $hditem->item_title,
-                    'task_log_date' => $hditem->item_created,
-                    'task_log_description' => $hditem->item_title,
-                    'task_log_hours' => w2PgetParam($_POST, 'task_log_hours', 0),
-                    'task_log_costcode' => w2PgetParam($_POST, 'task_log_costcode', ''));
-                if (!$obj->bind( $new_item_log ) || !$obj->store()) {
-                    $AppUI->setMsg( array_filter($obj->getError()), UI_MSG_ERROR );
-                    $AppUI->redirect('m=helpdesk&a=view&item_id=' . $hditem->item_id);
-                }
-            }
-            if ($upload) {
-                $file_obj = new CFile();
-                $file_obj->file_version = 1;
-                $file_obj->file_category = 0;
-                $file_obj->file_parent = 0;
-                $file_obj->file_project = (int) $hditem->item_project_id;
-                $file_obj->file_task = (int) $hditem->item_task_id;
-                $file_obj->file_owner = $AppUI->user_id;
-                $file_obj->file_description = $AppUI->_('This file is associated with helpdesk item') . ' ' . $hditem->item_id . ' (' . $hditem->item_title . ')';
-                $file_obj->file_name = $upload['name'];
-                $file_obj->file_type = $upload['type'];
-                $file_obj->file_size = (int) $upload['size'];
-                if (!$file_obj->moveTemp($upload)) {
-                    $AppUI->setMsg( 'File could not be written', UI_MSG_ERROR );
-                } elseif (!$file_obj->store()) {
-                    @unlink(W2P_BASE_DIR . '/files/' . (int) $file_obj->file_project . '/' . $file_obj->file_real_filename);
-                    $AppUI->setMsg( array_filter($file_obj->getError()), UI_MSG_ERROR );
-                } else {
-                    // CFile has no Help Desk field, so link the file to the item here.
-                    $q = new w2p_Database_Query;
-                    $q->addTable('files');
-                    $q->addUpdate('file_helpdesk_item', (int) $hditem->item_id);
-                    $q->addWhere('file_id = ' . (int) $file_obj->file_id);
-                    $q->exec();
-
-                    // add the link of the file to the description of the helpdesk item
-                    $hd_file_info = "\n------------------\n" . $AppUI->_('Associated File Name:') . ' ' . $file_obj->file_name;
-                    $hd_file_info .= "  Link: " . w2PgetConfig('base_url') . "/fileviewer.php?file_id=" . $file_obj->file_id;
-                    $hd_file_info .= "\n------------------\n";
-                    $hditem->item_summary = $hditem->item_summary . $hd_file_info;
-                    $hditem->store();
-                }
-            }
-            // KZHAO  8-7-2006
-            doWatchers(w2PgetParam( $_POST, 'watchers', 0 ), $hditem, $notify_all);
-            // KZHAO  8-7-2006
-            if ($AppUI->msgNo != UI_MSG_ERROR) {
-                $AppUI->setMsg( $new_item ? ($AppUI->_('Help Desk Item') .' '. $AppUI->_('added')) : ($AppUI->_('Help Desk Item') . ' ' . $AppUI->_('updated')) , UI_MSG_OK, false );
-            }
-            $AppUI->redirect('m=helpdesk&a=view&item_id='.$hditem->item_id);
+        //KZHAO  8-10-2006
+        // No date chosen leaves the deadline empty (NULL), not today. A chosen
+        // date is the end of that day for the user, stored in UTC like the
+        // other item dates.
+        unset($data['item_deadline']);
+        if (preg_match('/^(\d{8}|\d{4}-\d{2}-\d{2})/', $deadline)) {
+            $dl = new w2p_Utilities_Date($deadline);
+            $dl->setTime(23,59,59);
+            $data['item_deadline'] = $AppUI->convertToSystemTZ($dl->format( FMT_DATETIME_MYSQL ));
         }
+        $data['item_notify'] = $notify_all;
+        $data['item_updated'] = $update;
     }
+
+    $hditem = new CHelpDesk();
+    if (!$del) {
+        $hditem->setSubmission(array(
+            'log_hours' => w2PgetParam($_POST, 'task_log_hours', 0),
+            'log_costcode' => w2PgetParam($_POST, 'task_log_costcode', ''),
+            'upload' => $upload,
+            'watchers' => w2PgetParam($_POST, 'watchers', ''),
+            'notify' => $notify_all,
+        ));
+    }
+
+    $controller = new w2p_Controllers_Base($hditem, $del, 'Help Desk Item', 'm=helpdesk&a=list',
+        'm=helpdesk' . ($item_id ? '&a=view&item_id=' . $item_id : ''));
+    $AppUI = $controller->process($AppUI, $data);
+
+    if ($controller->success && !$del) {
+        $AppUI->redirect('m=helpdesk&a=view&item_id=' . (int) $hditem->item_id);
+    }
+    $AppUI->redirect($controller->resultPath);
 }

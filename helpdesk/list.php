@@ -41,14 +41,7 @@ if (isset($_GET['orderdesc'])) {
 
 $orderdesc = $AppUI->getState('HelpDeskIdxOrderDesc') ? $AppUI->getState('HelpDeskIdxOrderDesc') : 0;
 
-if (isset($_GET['page'])) {
-  $AppUI->setState('HelpDeskListPage', $_GET['page']);
-} else {
-  // If page isn't mentioned, we need to reset
-  $AppUI->setState('HelpDeskListPage', 0);
-}
-
-$page = max(0, (int) $AppUI->getState('HelpDeskListPage'));
+$page = max(1, (int) w2PgetParam($_GET, 'page', 1));
 
 $tarr = array();
 $selectors = array();
@@ -413,20 +406,11 @@ if ($orderdesc) {
   $order .= ' DESC';
 }
 
-// Pagination
-$items_per_page = w2PgetConfig('page_size', 50);
-
-// Figure out number of total results, but do not retrieve
-$rs = $q->exec();
-$total_results = $rs ? $rs->RecordCount() : 0;
-
-
-// Figure out the offset
-$offset = $page * $items_per_page;
 $q->addOrder($order);
-$q->setLimit($items_per_page,$offset);
-// Get the actual, paginated results
-$rows = $q->loadList();
+$allRows = $q->loadList();
+$total_results = count($allRows);
+$paginator = new w2p_Utilities_Paginator($allRows);
+$rows = $paginator->getItemsOnPage($page);
 
 // Setup the title block
 if (!$req_project_id && !$req_company_id) {
@@ -480,7 +464,7 @@ function changeList()
 ?>
 <table width="100%" border="0" cellpadding="2" cellspacing="1" class="tbl">
 <tr>
-  <th align="right" nowrap="nowrap"><?php if (!isset($items_per_page)) {echo "NS";} else {echo $items_per_page;} ?></th>
+  <th></th>
   <th nowrap="nowrap"><?php echo sort_header("item_id", $AppUI->_('Number')); ?></th>
   <th nowrap="nowrap"><?php echo sort_header("item_created", $AppUI->_('Opened On')); ?></th>
   <th nowrap="nowrap"><?php echo sort_header("item_requestor", $AppUI->_('Requestor')); ?></th>
@@ -550,7 +534,7 @@ foreach ($rows as $row) {
             . '</a></td>';
 
   $s .= $CR . '<td width="80%">'
-            . hd_e(substr($row['item_summary'],0,max(strpos($row['item_summary']."\n","\n"),70)))
+            . hd_e(substr((string) $row['item_summary'],0,max(strpos((string) $row['item_summary']."\n","\n"),70)))
             . ' </td>';
 
     $s .= $CR . "<td nowrap align=\"center\">";
@@ -607,81 +591,11 @@ foreach ($rows as $row) {
 
 print "$s\n";
 
-// Pagination
-$pages = 0;
-if ($total_results > $items_per_page) {
-  $pages_per_side = $HELPDESK_CONFIG['pages_per_side'];
-  $pages = ceil($total_results / $items_per_page) - 1;
-
-  if ($page < $pages_per_side) {
-    $start = 0;
-  } else {
-    $start = $page - $pages_per_side;
-  }
-
-  if ($page > ($pages - $pages_per_side)) {
-    $end = $pages;
-  } else {
-    $end = $page + $pages_per_side;
-  }
-
-  print "<tr><td colspan=\"12\" align=\"center\">";
-
-  $link = "?m=helpdesk&a=list&page=";
-
-  if ($page > 0) {
-    print "<a href=\"{$link}0\">&larr; "
-        . $AppUI->_('First')
-        . "</a>&nbsp;&nbsp;";
-
-    print "<a href=\"$link"
-        . ($page - 1)
-        . "\">&larr; "
-        . $AppUI->_('Previous')
-        . "</a>&nbsp;&nbsp;";
-  }
-
-  for ($i = $start; $i <= $end; $i++) {
-    if ($i == $page) {
-      print " <b>".($i + 1)."</b> ";
-    } else {
-      print " <a href=\"$link$i\">"
-          . ($i + 1)
-          . "</a> ";
-    }
-  }
-
-    if ($page < $pages) {
-        print "&nbsp;&nbsp;<a href=\"$link"
-            . ($page + 1)
-            . "\">"
-            . $AppUI->_('Next')
-            . "&rarr;</a>";
-
-        print "&nbsp;&nbsp;<a href=\"$link$pages\">"
-            . $AppUI->_('Last')
-            . " &rarr;</a>";
-    }
-
-    print "</td></tr>";
-}
-
 echo '<tr><td colspan="12" align="center">';
-echo $total_results.' ';
-echo ($total_results == 1) ? $AppUI->_('Item') : $AppUI->_('Items');
-echo ' '.$AppUI->_('found');
+echo $total_results . ' ' . (($total_results == 1) ? $AppUI->_('Item') : $AppUI->_('Items')) . ' ' . $AppUI->_('found');
 echo '</td></tr>';
 
 ?>
 </table>
 <?php
-  print "<center><small>";
-
-  if ($pages > 0) {
-    print ", "
-        . ($pages + 1)
-        . " "
-        . $AppUI->_('Pages');
-  }
-
-  print "</small></center>";
+echo $paginator->buildNavigation($AppUI, 'helpdesk', 0, array('a' => 'list'));
