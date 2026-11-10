@@ -1,38 +1,63 @@
-<?php /* TASKS $Id: helpdesk_tab.view.files.php 5771 2008-07-15 14:41:58Z merlinyoda $ */
+<?php /* HELPDESK $Id: helpdesk_tab.view.files.php $ */
 if (!defined('W2P_BASE_DIR')) {
     die('You should not access this file directly.');
 }
 
-GLOBAL $AppUI, $project_id, $task_id, $helpdesk_id, $deny, $canRead, $canEdit, $w2Pconfig, $cfObj, $m, $obj;
+/*
+ * The files attached to this item. Core Files knows nothing about Help Desk
+ * items, so the module lists them itself, by files.file_helpdesk_item.
+ */
+global $AppUI, $m;
 
-global $allowed_folders_ary, $denied_folders_ary, $limited;
-
-$cfObj = new CFile_Folder();
-$allowed_folders_ary = $cfObj->getAllowedRecords($AppUI->user_id);
-$denied_folders_ary = $cfObj->getDeniedRecords($AppUI->user_id);
-
-$limited = ((count( $allowed_folders_ary ) < $cfObj->countFolders()) ? true : false);
-
-if (!$limited) {
-    $canEdit = true;
-} elseif ($limited && array_key_exists($folder, $allowed_folders_ary)) {
-    $canEdit = true;
-} else {
-    $canEdit = false;
+if (!canView('files')) {
+    return;
 }
 
-$showProject = false;
+$item_id = (int) w2PgetParam($_GET, 'item_id', 0);
 
-if (getPermission('files', 'edit')) {
-    echo ('<a href="./index.php?m=files&a=addedit&project_id=' . $project_id . '&file_helpdesk_item=' . $helpdesk_id
-          . '&file_task=' . $task_id . '">' . $AppUI->_('Attach a file') . '</a>');
+$fileObj = new CFile();
+$allowedFiles = $fileObj->getAllowedRecords($AppUI->user_id, 'file_id, file_name');
+
+$q = new w2p_Database_Query;
+$q->addTable('files', 'f');
+$q->addQuery('f.file_id, f.file_name, f.file_description, f.file_size, f.file_datetime');
+$q->addQuery('CONCAT_WS(\' \', c.contact_first_name, c.contact_last_name) AS owner_name');
+$q->leftJoin('users', 'u', 'u.user_id = f.file_owner');
+$q->leftJoin('contacts', 'c', 'c.contact_id = u.user_contact');
+$q->addWhere('f.file_helpdesk_item = ' . $item_id);
+$q->addOrder('f.file_datetime, f.file_id');
+$files = array();
+foreach ($q->loadList() as $row) {
+    if (isset($allowedFiles[$row['file_id']])) {
+        $files[] = $row;
+    }
+}
+
+$df = $AppUI->getPref('SHDATEFORMAT') . ' ' . $AppUI->getPref('TIMEFORMAT');
+
+if (canEdit('helpdesk')) {
+    echo '<a href="./index.php?m=helpdesk&a=addedit&item_id=' . $item_id . '">' . $AppUI->_('Attach a file') . '</a>';
     echo w2PshowImage('stock_attach-16.png', 16, 16, '', '', $m);
 }
-
-$canAccess_folders = getPermission('file_folders', 'access');
-if ($canAccess_folders) {
-    $folder = w2PgetParam($_GET, 'folder', 0);
-    require( W2P_BASE_DIR . '/modules/files/folders_table.php' );
-} elseif (getPermission('files', 'view')) {
-    require( W2P_BASE_DIR . '/modules/files/index_table.php' );
-}
+?>
+<table class="tbl list">
+    <tr>
+        <th><?php echo $AppUI->_('File Name'); ?></th>
+        <th><?php echo $AppUI->_('Description'); ?></th>
+        <th><?php echo $AppUI->_('Owner'); ?></th>
+        <th><?php echo $AppUI->_('Size'); ?></th>
+        <th><?php echo $AppUI->_('Date'); ?></th>
+    </tr>
+<?php if (!count($files)) { ?>
+    <tr><td colspan="5"><?php echo $AppUI->_('No data available'); ?></td></tr>
+<?php } ?>
+<?php foreach ($files as $row) { ?>
+    <tr>
+        <td><a href="./fileviewer.php?file_id=<?php echo (int) $row['file_id']; ?>"><?php echo hd_e($row['file_name']); ?></a></td>
+        <td><?php echo hd_e($row['file_description']); ?></td>
+        <td><?php echo hd_e($row['owner_name']); ?></td>
+        <td align="right"><?php echo file_size((int) $row['file_size']); ?></td>
+        <td nowrap="nowrap"><?php echo $row['file_datetime'] ? $AppUI->formatTZAwareTime($row['file_datetime'], $df) : ''; ?></td>
+    </tr>
+<?php } ?>
+</table>

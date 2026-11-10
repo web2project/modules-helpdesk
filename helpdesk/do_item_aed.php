@@ -200,6 +200,13 @@ if ($do_task_log) { // called from HD task log
                     @unlink(W2P_BASE_DIR . '/files/' . (int) $file_obj->file_project . '/' . $file_obj->file_real_filename);
                     $AppUI->setMsg( array_filter($file_obj->getError()), UI_MSG_ERROR );
                 } else {
+                    // CFile has no Help Desk field, so link the file to the item here.
+                    $q = new w2p_Database_Query;
+                    $q->addTable('files');
+                    $q->addUpdate('file_helpdesk_item', (int) $hditem->item_id);
+                    $q->addWhere('file_id = ' . (int) $file_obj->file_id);
+                    $q->exec();
+
                     // add the link of the file to the description of the helpdesk item
                     $hd_file_info = "\n------------------\n" . $AppUI->_('Associated File Name:') . ' ' . $file_obj->file_name;
                     $hd_file_info .= "  Link: " . w2PgetConfig('base_url') . "/fileviewer.php?file_id=" . $file_obj->file_id;
