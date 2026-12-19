@@ -26,3 +26,4 @@
            - upgrade from 0.3-0.8 rewritten; uninstall removes the value lists
            - items saved through the core controller; core pagination
            - PDF report output removed (no longer in web2project 5)
+           - on web2project 5.1, Delete is at the bottom right of the item, as on the core pages

@@ -88,7 +88,13 @@ if (!$hditem) {
     $titleBlock->addCrumb( "?m=helpdesk&a=list", 'list');
 
     if ($canEdit) {
-        $titleBlock->addCrumbDelete('delete this item', 1);
+        // web2project 5.1 shows Delete at the bottom right of the record (see
+        // showDeleteButton() below); 5.0 only has the crumb under the title.
+        if (method_exists($titleBlock, 'addDeleteButton')) {
+            $titleBlock->addDeleteButton('delete this item', 1);
+        } else {
+            $titleBlock->addCrumbDelete('delete this item', 1);
+        }
         $titleBlock->addCrumb( "?m=helpdesk&a=addedit&item_id=$item_id", 'edit this item' );
         $titleBlock->addCell(
             '<input type="submit" class="button" value="' . $AppUI->_('export this item to task') . '" />', '',
@@ -284,6 +290,9 @@ if (!$hditem) {
   </td></tr>
   <tr><td valign="top">
   <?php
+  if (method_exists($titleBlock, 'showDeleteButton')) {
+      $titleBlock->showDeleteButton();
+  }
 
   $tabBox = new CTabBox( "?m=helpdesk&a=view&item_id=$item_id", "", $tab );
   $tabBox->add( w2PgetConfig('root_dir') . '/modules/helpdesk/vw_logs', 'Task Logs' );
