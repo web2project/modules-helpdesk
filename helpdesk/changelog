@@ -27,3 +27,6 @@
            - items saved through the core controller; core pagination
            - PDF report output removed (no longer in web2project 5)
            - on web2project 5.1, Delete is at the bottom right of the item, as on the core pages
+2026-12-19 - 5.0.1:
+           - install adds the task_log and files columns on web2project 5.1 too; an Upgrade adds
+             them to a 5.0 install that is missing them (Help Desk logs could not be saved)

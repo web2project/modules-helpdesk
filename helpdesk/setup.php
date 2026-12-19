@@ -6,7 +6,7 @@ if (!defined('W2P_BASE_DIR')) {
 /* Help Desk module definitions */
 $config = array();
 $config['mod_name'] = 'HelpDesk';
-$config['mod_version'] = '5.0';
+$config['mod_version'] = '5.0.1';
 $config['mod_directory'] = 'helpdesk';
 $config['mod_setup_class'] = 'CSetupHelpDesk';
 $config['mod_type'] = 'user';
@@ -96,16 +96,17 @@ class CSetupHelpDesk extends w2p_System_Setup
             `notify` char(1) NOT NULL default ''
             ) ENGINE=MyISAM ";
 
-        $bulk_sql[] = array('files', "COLUMN `file_helpdesk_item` int(11) DEFAULT 0");
+        // Columns are added with an ALTER TABLE change list (an array), which
+        // every 5.x w2p_Database_Query builds. 5.1's Query ignores a string.
+        $bulk_sql[] = array('files', 'file_helpdesk_item', 'int(11) DEFAULT 0');
 
-        $bulk_sql[] = array('task_log', "`task_log_help_desk_id` int(11) NOT NULL default '0' AFTER `task_log_task`");
+        $bulk_sql[] = array('task_log', 'task_log_help_desk_id', "int(11) NOT NULL default '0' AFTER `task_log_task`");
 
         $q = $this->_getQuery();
         foreach ($bulk_sql as $table => $definition) {
             // Tables and columns left by an earlier install are kept.
             if (is_int($table)) {
-                preg_match('/`(\w+)`/', $definition[1], $column);
-                if ($this->_columnExists($definition[0], $column[1])) {
+                if ($this->_columnExists($definition[0], $definition[1])) {
                     continue;
                 }
             } elseif ($this->_tableExists($table)) {
@@ -114,7 +115,8 @@ class CSetupHelpDesk extends w2p_System_Setup
             $q->clear();
             if (is_int($table)) {
                 $q->alterTable($definition[0]);
-                $q->createDefinition($definition[1]);
+                $q->createDefinition(array(array('action' => 'ADD', 'type' => 'COLUMN',
+                    'spec' => '`' . $definition[1] . '` ' . $definition[2])));
             } else {
                 $q->createTable($table);
                 $q->createDefinition($definition);
@@ -200,6 +202,11 @@ class CSetupHelpDesk extends w2p_System_Setup
         }
         if (!$this->_columnExists('files', 'file_helpdesk_item')
                 && !$this->_execSql("ALTER TABLE `files` ADD COLUMN `file_helpdesk_item` int(11) DEFAULT 0")) {
+            return false;
+        }
+        // 5.0.1: a 5.0 install on web2project 5.1 added neither column.
+        if (!$this->_columnExists('task_log', 'task_log_help_desk_id')
+                && !$this->_execSql("ALTER TABLE `task_log` ADD COLUMN `task_log_help_desk_id` int(11) NOT NULL default '0' AFTER `task_log_task`")) {
             return false;
         }
 
