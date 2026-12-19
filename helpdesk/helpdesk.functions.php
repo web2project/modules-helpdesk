@@ -12,6 +12,30 @@ function hd_e($value)
 }
 
 /**
+ * The path of one of Help Desk's templates, for include. The theme's copy
+ * comes first (style/bootstrap/helpdesk/<name>.php), then the module's own
+ * modules/helpdesk/templates/<name>.php: web2project 5.1 finds that through
+ * resolveTemplate() (web2project#551), and on 5.0 it is used when the theme
+ * has no copy.
+ */
+function hd_template($name)
+{
+    global $AppUI;
+
+    $path = $AppUI->getTheme()->resolveTemplate('helpdesk/' . $name);
+
+    return is_file($path) ? $path : __DIR__ . '/templates/' . $name . '.php';
+}
+
+/**
+ * One filter on the list page: its label, the id of its field and the field.
+ */
+function hd_filter($label, $id, $control)
+{
+    return array('label' => $label, 'id' => $id, 'control' => $control);
+}
+
+/**
  * arraySelect() takes its list by reference, so passing it an expression
  * (such as arrayMerge(...)) raises a notice. This passes a variable.
  */
@@ -430,12 +454,13 @@ function get_due_time($mysqltime, $listView=0)
 {
         global $AppUI;
     $ago=1;
-    $color="000000";
-    $color_soon="ff0000";// red
-    $color_days="990066";//pink
-    $color_weeks="cc6600";// brown
-    $color_months="339900";//green
-    $color_long="66ff00";//
+    // Bootstrap text colours, which keep the contrast the theme sets
+    $color = "text-body";
+    $color_soon = "text-danger";
+    $color_days = "text-danger-emphasis";
+    $color_weeks = "text-warning-emphasis";
+    $color_months = "text-success";
+    $color_long = "text-success-emphasis";
     $timestamp=get_mysql_to_epoch($mysqltime);
     if ($timestamp === false) {
         return $AppUI->_('N/A');
@@ -492,14 +517,14 @@ function get_due_time($mysqltime, $listView=0)
         if($ago)
             $output =$interval." ".$output." ".$AppUI->_('ago');
         else
-            $output = "<font color=#".$color.">".$interval.$output."</font>";
+            $output = '<span class="' . $color . '">' . $interval . $output . '</span>';
 
     } else {
         if ($ago) {
                 $output .= " ".$AppUI->_('ago');
                 $output = "Deadline is ".$interval.$output;
         } else {
-            $output = "<font color=#".$color.">Due in <strong>".$interval.$output."</strong></font>";
+            $output = '<span class="' . $color . '">' . $AppUI->_('Due in') . ' <strong>' . $interval . $output . '</strong></span>';
         //$output ="Due in "
         }
     }
@@ -639,79 +664,10 @@ function vw_idx_handler($type)
 
     $items = $q->loadList();
 
-    ?>
-    <table cellspacing="1" cellpadding="2" border="0" width="100%" class="tbl">
-        <tr>
-            <th><?php echo $AppUI->_('Number'); ?></th>
-            <th><?php echo $AppUI->_('Requestor'); ?></th>
-            <th><?php echo $AppUI->_('Title'); ?></th>
-            <th ><?php echo $AppUI->_('Summary'); ?></th>
-            <th nowrap="nowrap"><?php echo $AppUI->_('Assigned To'); ?></th>
-            <th><?php echo $AppUI->_('Status'); ?></th>
-            <th><?php echo $AppUI->_('Priority'); ?></th>
-            <th><?php echo $AppUI->_('Updated'); ?></th>
-            <th><?php echo $AppUI->_('Project'); ?></th>
-            <th nowrap="nowrap"><?php echo $date_field_title?></th>
-        </tr>
-        <?php
-        $tmp=0;
-        foreach ($items as $row) {
-            /* We need to check if the user who requested the item is still in the
-               system. Just because we have a requestor id does not mean we'll be
-               able to retrieve a full name */
-
-            if ($row[$date_field_name]) {
-                $date = hd_user_date( $row[$date_field_name] );
-                $tc = $date->format( $format );
-            } else {
-                $tc = ' ';
-            }
-            if ($row['sd']) {
-                $datesd = hd_user_date( $row['sd'] );
-                $sd = $datesd->format( $format );
-            } else {
-                $sd = ' ';
-            }
-
-            ?>
-            <tr>
-                <td nowrap="nowrap"><b><a href="?m=helpdesk&a=view&item_id=<?php echo $row['item_id']?>"><?php echo $row['item_id']?></a></b>
-                    <?php echo w2PshowImage ('ct'.$row['item_calltype'].'.png', 15, 17, '', '', 'helpdesk'); ?></td>
-                <td nowrap=\"nowrap\">
-                    <?php
-                    if ($row['item_requestor_email']) {
-                        print "<a href=\"mailto:".hd_e($row['item_requestor_email'])."\">".hd_e($row['item_requestor'])."</a>";
-                    } else {
-                        print hd_e($row['item_requestor']);
-                    }
-                    ?>
-                </td>
-                <td width="20%"><a href="?m=helpdesk&a=view&item_id=<?php echo $row['item_id']?>"><?php echo hd_item_title($row['item_id'], $row['item_title']); ?></a></td>
-                <td width="80%"><?php echo hd_e(substr($row['item_summary'],0,max(strpos($row['item_summary']."\n","\n"),80))) . '</td>'; ?></td>
-                <td align="center" nowrap="nowrap">
-                    <?php
-                    if ($row['item_assigned_to']) {
-                        print '<a href="mailto:' . hd_e(hd_user_email($row['item_assigned_to'])) . '">' . hd_e($row['assigned_fullname']) . "</a>";
-                    } else {
-                        print $row['assigned_fullname'] ? hd_e($row['assigned_fullname']) : "-";
-                    }
-                    ?>
-                </td>
-                <td align="center" nowrap><?php echo $AppUI->_($ist[@$row['item_status']]); ?></td>
-                <td align="center" nowrap><?php echo $AppUI->_($ipr[@$row['item_priority']]); ?></td>
-                <td align="center" nowrap><?php echo @$sd?></td>
-                <td align="center" style="background-color: #<?php echo hd_e($row['project_color_identifier'])?>;" nowrap>
-                    <?php if ($row['project_id']) { ?>
-                        <a href="./index.php?m=projects&a=view&project_id=<?php echo $row['project_id']?>" style="color: <?php echo  bestColor( $row['project_color_identifier'] ) ?>;"><?php echo hd_e($row['project_name'])?></a>
-                    <?php } else { ?>
-                        -
-                    <?php } ?>
-                </td>
-                <td nowrap="nowrap"><?php print ($tc); ?></td>
-            </tr>
-        <?php } ?>
-    </table>
-<?php
+    $showUpdated = true;
+    $dateTitle = $date_field_title;
+    $dateField = $date_field_name;
+    include hd_template('item_list');
 }
 
 // Returns a header link used to sort results

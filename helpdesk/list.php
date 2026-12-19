@@ -68,13 +68,11 @@ if ($HELPDESK_CONFIG['search_criteria_search']) {
   }
 
   if (!$req_project_id && !$req_company_id) {
-    $selectors[] = "<td align=\"right\"><label for=\"search\">"
-               . $AppUI->_('Search')
-               . ":</label></td><td nowrap=\"nowrap\">"
-               . "<input type=\"text\" name=\"search\" id=\"search\" class=\"text\" value=\"" . hd_e($search) . "\" size=\"12\">"
-               . "<input type=\"submit\" value=\""
-               . $AppUI->_('Search')
-               . "\" class=\"button\" /></td>";
+    $selectors[] = hd_filter($AppUI->_('Search'), 'search',
+      '<div class="input-group input-group-sm">'
+      . '<input type="text" name="search" id="search" class="form-control form-control-sm" value="' . hd_e($search) . '" size="12" />'
+      . '<input type="submit" value="' . $AppUI->_('Search') . '" class="button btn btn-primary btn-sm" />'
+      . '</div>');
   }
 }
 
@@ -91,14 +89,11 @@ if ($HELPDESK_CONFIG['search_criteria_call_type']) {
   }
 
   if (!$req_project_id && !$req_company_id) {
-    $selectors[] = "<td align=\"right\" nowrap><label for=\"call_type\">"
-               . $AppUI->_('Call Type')
-               . ":</label></td><td>"
-               . hd_select( arrayMerge( array( '-1'=>'All' ), $ict ),
+    $selectors[] = hd_filter($AppUI->_('Call Type'), 'item_calltype',
+      hd_select( arrayMerge( array( '-1'=>'All' ), $ict ),
                               'item_calltype',
-                              'size="1" id="call_type" class="text" onchange="changeList()"',
-                              $calltype, true )
-               . "</td>";
+                              'size="1" class="form-select form-select-sm" onchange="changeList()"',
+                              $calltype, true ));
   }
 }
 
@@ -117,14 +112,11 @@ if ($HELPDESK_CONFIG['search_criteria_status']) {
   }
 
   if (!$req_project_id && !$req_company_id) {
-    $selectors[] = "<td align=\"right\"><label for=\"status\">"
-               . $AppUI->_('Status')
-               . ":</label></td><td>"
-               . hd_select( arrayMerge( array( '-1'=>'All', '-2'=>'All (not closed)'), $ist ),
+    $selectors[] = hd_filter($AppUI->_('Status'), 'item_status',
+      hd_select( arrayMerge( array( '-1'=>'All', '-2'=>'All (not closed)'), $ist ),
                               'item_status',
-                              'size="1" id="status" class="text" onchange="changeList()"',
-                              $status, true )
-               . "</td>";
+                              'size="1" class="form-select form-select-sm" onchange="changeList()"',
+                              $status, true ));
   }
 }
 
@@ -141,14 +133,11 @@ if ($HELPDESK_CONFIG['search_criteria_priority']) {
   }
 
   if (!$req_project_id && !$req_company_id) {
-    $selectors[] = "<td align=\"right\"><label for=\"priority\">"
-               . $AppUI->_('Priority')
-               . ":</label></td><td>"
-               . hd_select( arrayMerge( array( '-1'=>'All' ), $ipr ),
+    $selectors[] = hd_filter($AppUI->_('Priority'), 'item_priority',
+      hd_select( arrayMerge( array( '-1'=>'All' ), $ipr ),
                               'item_priority',
-                              'size="1" id="priority" class="text" onchange="changeList()"',
-                              $priority, true )
-               . "</td>";
+                              'size="1" class="form-select form-select-sm" onchange="changeList()"',
+                              $priority, true ));
   }
 }
 
@@ -165,14 +154,11 @@ if ($HELPDESK_CONFIG['search_criteria_severity']) {
   }
 
   if (!$req_project_id && !$req_company_id) {
-    $selectors[] = "<td align=\"right\"><label for=\"severity\">"
-               . $AppUI->_('Severity')
-               . ":</label></td><td>"
-               . hd_select( arrayMerge( array( '-1'=>'All' ), $isv ),
+    $selectors[] = hd_filter($AppUI->_('Severity'), 'item_severity',
+      hd_select( arrayMerge( array( '-1'=>'All' ), $isv ),
                               'item_severity',
-                              'size="1" id="severity" class="text" onchange="changeList()"',
-                               $item_severity, true )
-               . "</td>";
+                              'size="1" class="form-select form-select-sm" onchange="changeList()"',
+                               $item_severity, true ));
   }
 }
 
@@ -189,14 +175,11 @@ if ($HELPDESK_CONFIG['search_criteria_call_source']) {
   }
 
   if (!$req_project_id && !$req_company_id) {
-    $selectors[] = "<td align=\"right\" nowrap><label for=\"call_source\">"
-               . $AppUI->_('Call Source')
-               . ":</label></td><td>"
-               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $ics ),
+    $selectors[] = hd_filter($AppUI->_('Call Source'), 'item_source',
+      hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $ics ),
                               'item_source',
-                              'size="1" id="call_source" class="text" onchange="changeList()"',
-                              $item_source, true)
-               . "</td>";
+                              'size="1" class="form-select form-select-sm" onchange="changeList()"',
+                              $item_source, true));
   }
 }
 
@@ -213,14 +196,11 @@ if ($HELPDESK_CONFIG['search_criteria_service']) {
   }
 
   if (!$req_project_id && !$req_company_id) {
-    $selectors[] = "<td align=\"right\"><label for=\"service\">"
-               . $AppUI->_('Service')
-               . ":</label></td><td>"
-               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $ios ),
+    $selectors[] = hd_filter($AppUI->_('Service'), 'item_service',
+      hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $ios ),
                               'item_service',
-                              'size="1" id="service" class="text" onchange="changeList()"',
-                              $item_service, true )
-               . "</td>";
+                              'size="1" class="form-select form-select-sm" onchange="changeList()"',
+                              $item_service, true ));
   }
 }
 
@@ -237,14 +217,11 @@ if ($HELPDESK_CONFIG['search_criteria_application']) {
   }
 
   if (!$req_project_id && !$req_company_id) {
-    $selectors[] = "<td align=\"right\"><label for=\"application\">"
-               . $AppUI->_('Application')
-               . "</label>:</td><td>"
-               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $iap ),
+    $selectors[] = hd_filter($AppUI->_('Application'), 'item_application',
+      hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $iap ),
                               'item_application',
-                              'size="1" id="application" class="text" onchange="changeList()"',
-                              $item_application, true)
-               . "</td>";
+                              'size="1" class="form-select form-select-sm" onchange="changeList()"',
+                              $item_application, true));
   }
 }
 // check for company filter
@@ -264,14 +241,11 @@ if ($HELPDESK_CONFIG['search_criteria_company']) {
   }
 
   if (!$req_project_id && !$req_company_id) {
-    $selectors[] = "<td align=\"right\"><label for=\"company\">"
-               . $AppUI->_('Company')
-               . ":</label></td><td>"
-               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $allowedCompanies ),
+    $selectors[] = hd_filter($AppUI->_('Company'), 'company',
+      hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $allowedCompanies ),
                               'company',
-                              'size="1" id="company" class="text" onchange="changeList()"',
-                              $company )
-               . "</td>";
+                              'size="1" class="form-select form-select-sm" onchange="changeList()"',
+                              $company ));
   }
 }
 
@@ -299,14 +273,11 @@ if ($HELPDESK_CONFIG['search_criteria_project']) {
     $arrayProjects[$prj_id] = $prj_name['project_name'];
   }
   if (!$req_project_id) {
-    $selectors[] = "<td align=\"right\"><label for=\"project\">"
-               . $AppUI->_('Project')
-               . ":</label></td><td>"
-               . hd_select( arrayMerge( array( '-1'=>'('.$AppUI->_('All').')', '0'=>'('.$AppUI->_('Without Project').')' ), $arrayProjects ),
+    $selectors[] = hd_filter($AppUI->_('Project'), 'project',
+      hd_select( arrayMerge( array( '-1'=>'('.$AppUI->_('All').')', '0'=>'('.$AppUI->_('Without Project').')' ), $arrayProjects ),
                               'project',
-                              'size="1" id="project" class="text" onchange="changeList()"',
-                              $project_id )
-               . "</td>";
+                              'size="1" class="form-select form-select-sm" onchange="changeList()"',
+                              $project_id ));
   }
 }
 
@@ -334,14 +305,11 @@ if ($HELPDESK_CONFIG['search_criteria_assigned_to']) {
   $assigned_to_list = $q->loadHashList();
 
   if (!$req_project_id) {
-    $selectors[] = "<td align=\"right\" nowrap><label for=\"assigned_to\">"
-               . $AppUI->_('Assigned To')
-               . ":</label></td><td>"
-               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $assigned_to_list ),
+    $selectors[] = hd_filter($AppUI->_('Assigned To'), 'assigned_to',
+      hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $assigned_to_list ),
                               'assigned_to',
-                              'size="1" id="assigned_to" class="text" onchange="changeList()"',
-                              $assigned_to )
-               . "</td>";
+                              'size="1" class="form-select form-select-sm" onchange="changeList()"',
+                              $assigned_to ));
   }
 }
 
@@ -366,14 +334,11 @@ if ($HELPDESK_CONFIG['search_criteria_requestor']) {
   $requestor_list = $q->loadHashList();
 
   if (!$req_project_id) {
-    $selectors[] = "<td align=\"right\"><label for=\"requestor\">"
-               . $AppUI->_('Requestor')
-               . ":</label></td><td>"
-               . hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $requestor_list ),
+    $selectors[] = hd_filter($AppUI->_('Requestor'), 'requestor',
+      hd_select( arrayMerge( array( '-1'=>$AppUI->_('All') ), $requestor_list ),
                               'requestor',
-                              'size="1" id="requestor" class="text" onchange="changeList()"',
-                              $requestor )
-               . "</td>";
+                              'size="1" class="form-select form-select-sm" onchange="changeList()"',
+                              $requestor ));
   }
 }
 
@@ -416,10 +381,7 @@ if (!$req_project_id && !$req_company_id) {
 $titleBlock = new w2p_Theme_TitleBlock( 'Help Desk', 'helpdesk.png', $m, 'ID_HELP_HELPDESK_IDX' );
 
 if (hditemCreate()) {
-  $titleBlock->addCell(
-    '<input type="submit" class="button" value="'.$AppUI->_('new item').'" />', '',
-    '<form action="?m=helpdesk&a=addedit" method="post">', '</form>'
-  );
+  $titleBlock->addButton('new item', '?m=helpdesk&a=addedit');
 }
 
 $titleBlock->addCrumb( "?m=helpdesk", "home" );
@@ -428,172 +390,13 @@ $titleBlock->addCrumb( "?m=helpdesk&a=reports", "reports" );
 $titleBlock->show();
 }
 ?>
-
-<script language="javascript">
+<script>
 function changeList()
 {
   document.filterFrm.submit();
 }
 </script>
 <?php
-  if (!$req_project_id && !$req_company_id) {
-?>
-<table border="0" cellpadding="2" cellspacing="1" class="std" width="100%">
-  <form name="filterFrm" action="?index.php" method="get">
-  <input type="hidden" name="m" value="<?php echo $m?>" />
-  <input type="hidden" name="a" value="<?php echo $a?>" />
-  <tr>
-  <?php
-    $count = 1;
-    foreach ($selectors as $selector) {
-      print $selector;
-      if ($count%3==0) {
-        print "</tr>\n<tr>";
-      }
-      $count++;
-    }
-  implode("</tr>\n<tr>",$selectors)
-  ?>
-  </tr>
-  </form>
-</table>
-<?php
-  }
-?>
-<table width="100%" border="0" cellpadding="2" cellspacing="1" class="tbl">
-<tr>
-  <th></th>
-  <th nowrap="nowrap"><?php echo sort_header("item_id", $AppUI->_('Number')); ?></th>
-  <th nowrap="nowrap"><?php echo sort_header("item_created", $AppUI->_('Opened On')); ?></th>
-  <th nowrap="nowrap"><?php echo sort_header("item_requestor", $AppUI->_('Requestor')); ?></th>
-  <th nowrap="nowrap"><?php echo sort_header("item_title", $AppUI->_('Title')); ?></th>
-  <th nowrap="nowrap"><?php echo sort_header("item_summary", $AppUI->_('Summary')); ?></th>
-  <th nowrap="nowrap"><?php echo sort_header("item_assigned_to", $AppUI->_('Assigned To')); ?></th>
-  <th nowrap="nowrap"><?php echo sort_header("item_status", $AppUI->_('Status')); ?></th>
-  <th nowrap="nowrap"><?php echo sort_header("item_priority", $AppUI->_('Priority')); ?></th>
-  <th nowrap="nowrap"><?php echo sort_header("item_updated", $AppUI->_('Updated')); ?></th>
-  <th nowrap="nowrap"><?php echo sort_header("item_deadline", $AppUI->_('Deadline')); ?></th>
-  <th nowrap="nowrap"><?php echo sort_header("project_name", $AppUI->_('Project')); ?></th>
-</tr>
-<?php
-$s = '';
-
-foreach ($rows as $row) {
-  $canEdit = hditemEditable($row);
-
-  /* We need to check if the user who requested the item is still in the
-     system. Just because we have a requestor id does not mean we'll be
-     able to retrieve a full name */
-
-  $s .= $CR . '<form method="post">';
-  $s .= $CR . '<tr>';
-  $s .= $CR . '<td align="right" nowrap>';
-
-  if ($canEdit) {
-    $s .= $CR . '<a href="?m=helpdesk&a=addedit&item_id='
-              . $row['item_id']
-              . '">'
-              . w2PshowImage('pencil.gif', 12, 12, 'edit')
-              . '</a>&nbsp;';
-  }
-
-  $s .= $CR . '</td>';
-  $s .= $CR . '<td nowrap="nowrap"><a href="./index.php?m=helpdesk&a=view&item_id='
-            . $row['item_id']
-            . '">'
-            . '<strong>'
-            . $row['item_id']
-            . '</strong></a> '
-            . w2PshowImage ('ct'.$row['item_calltype'].'.png', 15, 17, '','', $m )
-            . '</td>';
-
-
-  // KZHAO: Display the creation date
-  $date = hd_user_date( $row['item_created'] );
-  //Check whether the creation date is available
-  if ($row['item_created']==NULL) {
-    $s .= $CR . "<td nowrap><a title='Unknown'>N/A</a></td>";
-  } else {
-    $s .= $CR . "<td nowrap><a title='".$date->format( $format )."'>".get_time_ago($row['item_created'])."</a></td>";
-  }
-
-  $s .= $CR . "<td nowrap align=\"center\">";
-  if ($row['item_requestor_email']) {
-    $s .= $CR . "<a href=\"mailto:".hd_e($row['item_requestor_email'])."\">"
-              . hd_e($row['item_requestor'])
-              . "</a>";
-  } else {
-    $s .= $CR . hd_e($row['item_requestor']);
-  }
-  $s .= $CR . "</td>";
-
-  $s .= $CR . '<td width="20%"><a href="?m=helpdesk&a=view&item_id=' . $row['item_id'] . '">'
-            . hd_item_title($row['item_id'], $row['item_title'])
-            . '</a></td>';
-
-  $s .= $CR . '<td width="80%">'
-            . hd_e(substr((string) $row['item_summary'],0,max(strpos((string) $row['item_summary']."\n","\n"),70)))
-            . ' </td>';
-
-    $s .= $CR . "<td nowrap align=\"center\">";
-  if ($row['item_assigned_to']) {
-        $assigned_email = hd_user_email($row['item_assigned_to']);
-        $s .= $CR . "<a href=\"mailto:" . hd_e($assigned_email) . "\">"
-              . hd_e($row['assigned_fullname'])
-              . "</a>";
-  } else {
-    $s .= $CR . hd_e($row['assigned_fullname']);
-  }
-  $s .= $CR . "</td>";
-  $s .= $CR . '<td align="center" nowrap>' . $AppUI->_($ist[@$row['item_status']]) . '</td>';
-  $s .= $CR . '<td align="center" nowrap>' . $AppUI->_($ipr[@$row['item_priority']]) . '</td>';
-
-  // Display the date of updating
-  $dateu = hd_user_date( $row['item_updated'] );
-  //Check which date is available
-  if ($row['item_updated']!=NULL) {
-    $s .= $CR . "<td align='center' nowrap><a title='".@$dateu->format($format)."'>".get_time_ago($row['item_updated'])."</a></td>";
-  } elseif ($row['item_modified']!=NULL) {
-    $dateu = hd_user_date( $row['item_modified'] );
-    $s .= $CR . "<td align='center' nowrap><a title='".@$dateu->format($format)."'>".get_time_ago($row['item_modified'])."</a></td>";
-  } else {
-    $s .= $CR . "<td align='center' nowrap><a title='Unknown'>N/A</a></td>";
-  }
-
-  // KZHAO  8-10-2006
-  // Display deadline
-  if ($ist[@$row['item_status']]=='Close') {
-
-  } elseif ($row['item_deadline']!=NULL) {
-    $dl=hd_user_date($row['item_deadline']);
-    $s .= $CR . "<td align='center' nowrap><a title='".@$dl->format($format)."'>".get_due_time($row['item_deadline'],1)."</a></td>";
-  } else {
-    $s .= $CR . "<td align='center' nowrap><a title='Unknown'>N/A</a></td>";
-  }
-
-
-  if ($row['project_id']) {
-    $s .= $CR . '<td align="center" style="background-color: #'
-        . hd_e($row['project_color_identifier'])
-        . ';" nowrap><a href="./index.php?m=projects&a=view&project_id='
-        . $row['project_id'].'" style="color: '
-        . bestColor( @$row['project_color_identifier'] )
-        . ';">'
-        . hd_e($row['project_name'])
-        .'</a></td>';
-  } else {
-    $s .= $CR . '<td align="center">-</td>';
-  }
-  $s .= $CR . '</tr></form>';
-}
-
-print "$s\n";
-
-echo '<tr><td colspan="12" align="center">';
-echo $total_results . ' ' . (($total_results == 1) ? $AppUI->_('Item') : $AppUI->_('Items')) . ' ' . $AppUI->_('found');
-echo '</td></tr>';
-
-?>
-</table>
-<?php
+$showFilters = (!$req_project_id && !$req_company_id);
+include hd_template('list');
 echo $paginator->buildNavigation($AppUI, 'helpdesk', 0, array('a' => 'list'));

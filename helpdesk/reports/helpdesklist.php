@@ -61,7 +61,7 @@ if (!$period && !$list_start_date) {
 $end_date->setTime(23, 59, 59);
 
 ?>
-<script language="javascript">
+<script>
 function setDate( frm_name, f_date ) {
 	fld_date = eval( 'document.' + frm_name + '.' + f_date );
 	fld_real_date = eval( 'document.' + frm_name + '.' + 'list_' + f_date );
@@ -81,171 +81,75 @@ function setDate( frm_name, f_date ) {
 }
 </script>
 
-<form name="editFrm" action="index.php?m=helpdesk&a=reports" method="post">
-  <input type="hidden" name="project_id" value="<?php echo $project_id;?>" />
-  <input type="hidden" name="report_type" value="<?php echo $report_type;?>" />
-<?php
-echo $AppUI->getTheme()->styleRenderBoxTop();
-?>
-<table cellspacing="0" cellpadding="4" border="0" width="100%" class="std">
-
-<tr>
-        <td align="right"><?php echo $AppUI->_('Default Actions'); ?>:</td>
-        <td nowrap="nowrap" colspan="2">
-          <input class="button" type="submit" name="period" value="<?php echo $AppUI->_('Previous Month'); ?>" />
-          <input class="button" type="submit" name="period" value="<?php echo $AppUI->_('Previous Week'); ?>" />
-          <input class="button" type="submit" name="period" value="<?php echo $AppUI->_('Previous Day'); ?>" />
-        </td>
-        <td nowrap="nowrap">
-          <input class="button" type="submit" name="period" value="<?php echo $AppUI->_('Next Day'); ?>" />
-          <input class="button" type="submit" name="period" value="<?php echo $AppUI->_('Next Week'); ?>" />
-          <input class="button" type="submit" name="period" value="<?php echo $AppUI->_('Next Month'); ?>" />
-        </td>
-        <td colspan="3"><input class="text" type="field" size="2" name="pvalue" value="1" /> - value for the previous buttons</td>
-</tr>
-<tr>
-
-	<td align="right" nowrap="nowrap"><?php echo $AppUI->_('For period'); ?>:</td>
-	<td nowrap="nowrap">
-		<input type="hidden" name="list_start_date" id="list_start_date" value="<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
-		<input type="text" name="start_date" id="start_date" onchange="setDate('editFrm', 'start_date');" value="<?php echo $start_date ? $start_date->format($df) : ''; ?>" class="text" />
-		<a href="javascript: void(0);" onclick="return showCalendar('start_date', '<?php echo $df ?>', 'editFrm', null, true)">
-			<img src="<?php echo w2PfindImage('calendar.gif'); ?>" width="24" height="12" alt="<?php echo $AppUI->_('Calendar'); ?>" border="0" />
-		</a>
-	</td>
-	<td align="right" nowrap="nowrap"><?php echo $AppUI->_('to'); ?></td>
-
-	<td nowrap="nowrap">
-		<input type="hidden" name="list_end_date" id="list_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
-		<input type="text" name="end_date" id="end_date" onchange="setDate('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
-		<a href="javascript: void(0);" onclick="return showCalendar('end_date', '<?php echo $df ?>', 'editFrm', null, true)">
-			<img src="<?php echo w2PfindImage('calendar.gif'); ?>" width="24" height="12" alt="<?php echo $AppUI->_('Calendar'); ?>" border="0" />
-		</a>
-	</td>
-
-	<td nowrap="nowrap">
-		<input type="checkbox" name="log_all" id="log_all" <?php if ($log_all)
-	echo 'checked="checked"' ?> />
-		<label for="log_all"><?php echo $AppUI->_('Log All'); ?></label>
-	</td>
-
-	<td align="right" width="50%" nowrap="nowrap">
-		<input class="button" type="submit" name="do_report" value="<?php echo $AppUI->_('submit'); ?>" />
-	</td>
-</tr>
-
-</table>
-</form>
-
 <?php
 if ($do_report) {
 
+  // Tickets whose requestor or assignee isn't a user are listed too, with
+  // the requestor's name as it was typed.
   $q = new w2p_Database_Query;
   $q->addTable('helpdesk_items','hi');
-  $q->addTable('users', 'ru');
-  $q->addTable('contacts','rc');
-  $q->addTable('users','au');
-  $q->addTable('contacts','ac');
-  $q->addQuery('hi.*, concat(rc.contact_first_name, " ", rc.contact_last_name) requested_by,
-                concat(ac.contact_first_name, " " , ac.contact_last_name) assigned_to');
+  $q->leftJoin('users', 'ru', 'ru.user_id = hi.item_requestor_id AND hi.item_requestor_id > 0');
+  $q->leftJoin('contacts', 'rc', 'rc.contact_id = ru.user_contact');
+  $q->leftJoin('users', 'au', 'au.user_id = hi.item_assigned_to');
+  $q->leftJoin('contacts', 'ac', 'ac.contact_id = au.user_contact');
+  $q->addQuery('hi.*, COALESCE(CONCAT(rc.contact_first_name, " ", rc.contact_last_name), hi.item_requestor) requested_by,
+                CONCAT(ac.contact_first_name, " " , ac.contact_last_name) assigned_to');
+  $q->addWhere(getItemPerms());
 
   if ($project_id) {
-  	$q->addWhere('(hi.item_project_id = ' . $project_id . ' OR hi.item_project_id = 0)');
-	  $q->addWhere('ru.user_id = hi.item_requestor_id');
-  } else {
-  	$q->addWhere('ru.user_id = hi.item_requestor_id');
+  	$q->addWhere('(hi.item_project_id = ' . (int) $project_id . ' OR hi.item_project_id = 0)');
   }
-  $q->addWhere('rc.contact_id = ru.user_contact');
-  $q->addWhere('au.user_id = hi.item_assigned_to');
-  $q->addWhere('ac.contact_id = au.user_contact');
 
 	if (!$log_all) {
     $q->addWhere('hi.item_created >= \'' . $AppUI->convertToSystemTZ($start_date->format(FMT_DATETIME_MYSQL)) . '\'');
     $q->addWhere('hi.item_created <= \'' . $AppUI->convertToSystemTZ($end_date->format(FMT_DATETIME_MYSQL)) . '\'');
 	}
 
-	$obj = new CTask;
-	$allowedTasks = $obj->getAllowedSQL($AppUI->user_id);
-	if (count($allowedTasks)) {
-    $q->addWhere(implode(" AND ", $allowedTasks));
-	}
 	$q->addOrder('hi.item_id');
 	$Task_List = $q->loadList();
 
-	echo $AppUI->getTheme()->styleRenderBoxBottom();
-	echo '<br />';
-	echo $AppUI->getTheme()->styleRenderBoxTop();
-
-	if ($log_all) {
-		echo $AppUI->_('All open entries');
-	} else {
-		echo "Call Log entries for ticket created from " . $start_date->format( $df ) . ' to ' . $end_date->format( $df );
-	}
-
-	echo "<table cellspacing=\"1\" cellpadding=\"4\" border=\"0\" class=\"tbl\">";
-	echo "<tr>";
-    echo "<th>Number</th>";
-    echo "<th>Created On</th>";
-    echo "<th>Created By</th>";
-    echo "<th>Title</th>";
-    echo "<th width=200>Summary</th>";
-  	echo "<th>Assigned To</th>";
-	  echo "<th>Status</th>";
-	  echo "<th>Priority</th>";
-  echo "</tr>";
-
 	$ist = w2PgetSysVal('HelpDeskStatus');
 	$ipr = w2PgetSysVal('HelpDeskPriority');
+	// Open tickets, each followed by its logs
+	$reportRows = array();
 	foreach ($Task_List as $Tasks) {
-		$log_date = hd_user_date( $Tasks['item_created'] );
-    // One sysval row per value since v3; look them up by id.
-    $Log_Status = array('item_status_desc' => isset($ist[$Tasks['item_status']]) ? $AppUI->_($ist[$Tasks['item_status']]) : '');
-		if (!isset($ist[$Tasks['item_status']]) || 'Closed' != $ist[$Tasks['item_status']]) {
-      $Log_Priority = array('item_priority_desc' => isset($ipr[$Tasks['item_priority']]) ? $AppUI->_($ipr[$Tasks['item_priority']]) : '');
-  		$str =  "<tr valign=\"top\">";
-  		$str .= "<td align=\"right\">".$Tasks['item_id']."</td>";
-  		$str .= "<td>".$log_date->format( $df )."</td>";
-  		$str .= "<td>".hd_e($Tasks['requested_by'])."</td>";
-  		$str .= "<td>".hd_item_title($Tasks['item_id'], $Tasks['item_title'])."</td>";
-  		$str .= "<td>" . hd_e($Tasks['item_summary']) . "</td>";
-  		$str .= "<td>".hd_e($Tasks['assigned_to'])."</td>";
-  		$str .= "<td>".$Log_Status['item_status_desc']."</td>";
-  		$str .= "<td>".$Log_Priority['item_priority_desc']."</td>";
-  		$str .= "</tr>";
-  		echo $str;
+		if (isset($ist[$Tasks['item_status']]) && 'Closed' == $ist[$Tasks['item_status']]) {
+			continue;
+		}
+		$reportRows[] = array(
+			'number' => $Tasks['item_id'],
+			'date' => hd_user_date($Tasks['item_created'])->format($df),
+			'who' => $Tasks['requested_by'],
+			'title' => hd_item_title($Tasks['item_id'], $Tasks['item_title']),
+			'text' => $Tasks['item_summary'],
+			'assigned' => $Tasks['assigned_to'],
+			'status' => isset($ist[$Tasks['item_status']]) ? $AppUI->_($ist[$Tasks['item_status']]) : '',
+			'priority' => isset($ipr[$Tasks['item_priority']]) ? $AppUI->_($ipr[$Tasks['item_priority']]) : '',
+			'log' => false,
+		);
 
-
-      $q = new w2p_Database_Query;
-      $q->addQuery('tl.task_log_date, tl.task_log_description, concat(rc.contact_first_name, " ", rc.contact_last_name) created_by');
-      $q->addTable('task_log','tl');
-      $q->addTable('users','ru');
-      $q->addTable('contacts','rc');
-      $q->addWhere('tl.task_log_help_desk_id = ' . (int) $Tasks['item_id']);
-      $q->addWhere('ru.user_id = tl.task_log_creator');
-      $q->addWhere('rc.contact_id = ru.user_contact');
-      $q->addOrder('tl.task_log_id');
-  		$Task_Log_Query = $q->loadList();
-  		$Row_Count = 1;
-      foreach ($Task_Log_Query as $Task_Log) {
-    		$log_date = new w2p_Utilities_Date( $Task_Log['task_log_date'] );
-    		$str =  "<tr valign=\"top\">";
-  	  	$str .= "<td align=\"right\">".$Tasks['item_id']."/".$Row_Count."</td>";
-  		  $str .= "<td>".$log_date->format( $df )."</td>";
-    		$str .= "<td>".hd_e($Task_Log['created_by'])."</td>";
-  	  	$str .= "<td>"."</td>";
-  		  $str .= "<td>" . hd_e($Task_Log['task_log_description']) . "</td>";
-    		$str .= "<td>"."</td>";
-  	  	$str .= "<td>"."</td>";
-    		$str .= "<td>"."</td>";
-  	  	$str .= "</tr>";
-    		echo $str;
-
-    		$Row_Count++;
-  		} // while LOG
-		} // if !Closed
-	} //while Task
-
-	echo "</table>";
+		$q = new w2p_Database_Query;
+		$q->addQuery('tl.task_log_date, tl.task_log_description, concat(rc.contact_first_name, " ", rc.contact_last_name) created_by');
+		$q->addTable('task_log','tl');
+		$q->addTable('users','ru');
+		$q->addTable('contacts','rc');
+		$q->addWhere('tl.task_log_help_desk_id = ' . (int) $Tasks['item_id']);
+		$q->addWhere('ru.user_id = tl.task_log_creator');
+		$q->addWhere('rc.contact_id = ru.user_contact');
+		$q->addOrder('tl.task_log_id');
+		$count = 1;
+		foreach ($q->loadList() as $Task_Log) {
+			$log_date = new w2p_Utilities_Date($Task_Log['task_log_date']);
+			$reportRows[] = array(
+				'number' => $Tasks['item_id'] . '/' . $count++,
+				'date' => $log_date->format($df),
+				'who' => $Task_Log['created_by'],
+				'title' => '',
+				'text' => $Task_Log['task_log_description'],
+				'assigned' => '', 'status' => '', 'priority' => '',
+				'log' => true,
+			);
+		}
+	}
 }
-?>
-</table>
+include hd_template('report_helpdesklist');

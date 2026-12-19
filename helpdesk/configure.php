@@ -273,94 +273,19 @@ $titleBlock->show();
 
 ?>
 
-<script language = 'javascript' type='text/javascript'>
+<script>
   function enableWatcherList(show){
       var useDefWatcher=document.getElementById('default_watcher');
       var WatcherList=document.getElementById('default_watcher_list[]');
       if(show){
          document.getElementById('default_watcher_list[]').disabled=false;
-         document.getElementById('default_watcher_list[]').className='text';
+         document.getElementById('default_watcher_list[]').className='text form-select';
       }
       else{
          document.getElementById('default_watcher_list[]').disabled=true;
-         document.getElementById('default_watcher_list[]').className='disabledText';
+         document.getElementById('default_watcher_list[]').className='disabledText form-select';
       }
   }
 </script> 
 
-<form method="post">
-<table class="std">
-<?php
-$useDefWatcher=0;
-foreach ($config_options as $key=>$value){
-?>
-	<tr>
-		<?php
-    // the key starts with hr, then just display the value
-	  if(substr($key,0,7)=='heading'){ ?>
-		  <th align="center" colspan="2"><?php echo $value?></th>
-		<?php } else { ?>
-		<td align="right"><?php echo $value['description']?></td>
-		<td><?php
-      switch($value['type']){
-        case 'checkbox': ?>
-          <input type="checkbox" name="<?php echo $key?>" <?php echo $value['value']?"checked=\"checked\"":""?>>
-          <?php
-          break;
-        case 'text': ?>
-          <input type="text" name="<?php echo $key?>" value="<?php echo hd_e($value['value'])?>" size=32>
-          <?php
-          break;
-        case 'select': 
-          print hd_select( $value["list"], $key, 'class="text" size="1" id="' . $key . '" ' . (isset($value["events"]) ? $value["events"] : ''), $value["value"] );
-          break;
-        case 'multiselect':
-          ?>
-          <select name=<?php echo $key.'[]'; 
-                             if($useDefWatcher)
-                                echo " class='text'";
-                             else
-                                echo " class='disabledText' Disabled ";
-                              ?> 
-                              multiple="multiple" size="5" bgcolor=#ddd id=<?php echo $key.'[]'; ?>>
-          <?php
-            // organize string '118,72,2,68' into array 
-            $selected=explode(',',$value["value"]);
-            foreach ( $value["list"] as $k => $v ) {
-                echo "\n\t<option value=\"".$k."\"".(in_array($k, $selected) ? " selected=\"selected\"" : '').">" .  hd_e($v)  . "</option>";
-            }
-          ?>
-          </select>
-          <?php
-          break;
-        case 'radio':
-          if($value['value']) $useDefWatcher=1;
-          else $useDefWatcher=0;
-          foreach ($value['buttons'] as $v => $n) {
-            if($key=='default_watcher'){ ?>
-                <label><input type="radio" name="<?php echo $key; ?>" id="<?php echo $key; ?>" 
-                        value=<?php echo $v; ?> 
-                        <?php echo (($value['value'] == $v)?"checked":""); ?> <?php echo isset($value['events']) ? $value['events'] : ''; ?> onClick=enableWatcherList(<?php echo $v; ?>)> <?php echo $n;?></label> 
-            <?php }
-            else {?>
-                <label><input type="radio" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value=<?php echo $v; ?> <?php echo (($value['value'] == $v)?"checked":""); ?> <?php echo isset($value['events']) ? $value['events'] : ''; ?>> <?php echo $n;?></label>
-          <?php }
-          }
-          break;
-        default:
-          break;
-      }
-		?></td>
-		<?php
-			}
-		?>
-	</tr>
-<?php	
-}
-?>
-	<tr>
-		<td colspan="2" align="right"><input type="Submit" name="Cancel" value="<?php echo $AppUI->_('back')?>">
-                                  <input type="Submit" name="Save" value="<?php echo $AppUI->_('save')?>"></td>
-	</tr>
-</table>
-</form>
+<?php include hd_template('configure'); ?>

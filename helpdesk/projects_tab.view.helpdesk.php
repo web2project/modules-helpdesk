@@ -9,9 +9,9 @@ global $AppUI, $project_id, $deny, $canRead, $canEdit, $w2Pconfig, $showCompany,
 $showCompany = false;
 
 if (canView('helpdesk')) {
-    if (canEdit('helpdesk')) {
-        echo '<a href="./index.php?m=helpdesk&a=addedit&project_id=' . $project_id . '&company_id=' . $company_id . '">' . $AppUI->_('Add Issue') . '</a>';
-        echo w2PshowImage('stock_attach-16.png', 16, 16, '', '', $m);
+    if (hditemCreate()) {
+        echo '<p class="mb-2"><a class="btn btn-primary btn-sm" href="./index.php?m=helpdesk&amp;a=addedit&amp;project_id=' . (int) $project_id . '&amp;company_id=' . (int) $company_id . '">'
+            . $AppUI->_('Add Issue') . '</a></p>';
     }
     vw_idx_handler(3);
 }

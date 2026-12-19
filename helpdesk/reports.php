@@ -36,7 +36,7 @@ $q->clear();
 
 if (! $suppressHeaders) {
 ?>
-<script language="javascript">
+<script>
 
 function changeIt(obj)
 {
@@ -68,28 +68,20 @@ $report_type_var = w2PgetParam($_GET, 'report_type', '');
 if (!empty($report_type_var))
     $report_type_var = '&report_type=' . $report_type;
 
-if (! $suppressHeaders) {
-if (!isset($display_company_name)) {
-    if (!isset($display_project_name)) {
-        $display_project_name = "None";
+if (!$suppressHeaders) {
+    if (isset($display_company_name)) {
+        $selectedLabel = $AppUI->_('Selected Company');
+        $selectedName = $display_company_name;
+    } elseif (isset($display_project_name)) {
+        $selectedLabel = $AppUI->_('Selected Project');
+        $selectedName = $display_project_name;
     } else {
-        echo $AppUI->_('Selected Project') . ": <b>".$display_project_name."</b>";
-        $display_company_name = "None";
+        $selectedLabel = '';
+        $selectedName = '';
     }
-} else {
-    echo $AppUI->_('Selected Company') . ": <b>".$display_company_name."</b>";
+    include hd_template('reports');
 }
-?>
-<form name="changeMe" action="./index.php?m=helpdesk&a=reports<?php echo $report_type_var; ?>" method="post">
-<table width="100%" cellspacing="0" cellpadding="4" border="0" class="std">
-<tr>
-<td><?php echo $AppUI->_('Projects') . ':';?></td>
-<td><?php echo arraySelect( $project_list, 'project_id', 'size="1" class="text" onchange="changeIt(this);"', $project_id, false );?></td>
-</tr>
-<tr>
-    <td colspan="2">
-<?php
-}
+
 if ($report_type) {
     $report_type = $loader->checkFileName( $report_type );
     $report_type = str_replace( ' ', '_', $report_type );
@@ -98,28 +90,17 @@ if ($report_type) {
     }
     require W2P_BASE_DIR . '/modules/helpdesk/reports/' . $report_type . '.php';
 } else {
-    echo "<table>";
-    echo "<tr><td><h2>" . $AppUI->_( 'Reports Available' ) . "</h2></td></tr>";
+    // Each report's name, description and extra link parameters come from
+    // reports/<report>.<locale>.txt, one per line.
+    $reportsAvailable = array();
     foreach ($reports as $v) {
-        $type = str_replace( ".php", "", $v );
-        $desc_file = str_replace( ".php", ".{$AppUI->user_locale}.txt", $v );
-        $desc = @file( "$baseDir/modules/$m/reports/$desc_file");
-
-        echo "\n<tr>";
-        echo "\n	<td><a href=\"index.php?m=$m&a=reports&project_id=$project_id&report_type=$type";
-        if (isset($desc[2]))
-            echo "&" . $desc[2];
-        echo "\">";
-        echo @$desc[0] ? $desc[0] : $v;
-        echo "</a>";
-        echo "\n</td>";
-        echo "\n<td>" . (@$desc[1] ? "- $desc[1]" : '') . "</td>";
-        echo "\n</tr>";
+        $type = str_replace('.php', '', $v);
+        $desc = @file(W2P_BASE_DIR . '/modules/helpdesk/reports/' . str_replace('.php', '.' . $AppUI->user_locale . '.txt', $v));
+        $reportsAvailable[] = array(
+            'url' => 'index.php?m=helpdesk&a=reports&project_id=' . (int) $project_id . '&report_type=' . $type . (isset($desc[2]) ? '&' . trim($desc[2]) : ''),
+            'name' => !empty($desc[0]) ? trim($desc[0]) : $v,
+            'description' => !empty($desc[1]) ? trim($desc[1]) : '',
+        );
     }
-    echo "</table>";
+    include hd_template('reports_list');
 }
-?>
-        </td>
-    </tr>
-</table>
-</form>

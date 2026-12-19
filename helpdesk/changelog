@@ -31,3 +31,18 @@
            - install adds the task_log and files columns on web2project 5.1 too; an Upgrade adds
              them to a 5.0 install that is missing them (Help Desk logs could not be saved)
            - no PHP warning when a requestor from outside the host company creates a ticket
+Unreleased - Bootstrap views (#39):
+           - every page's HTML is in templates in modules/helpdesk/templates/, found by
+             resolveTemplate('helpdesk/...') on web2project 5.1 (a theme can override one in
+             style/bootstrap/helpdesk/) and used directly on 5.0
+           - Bootstrap markup: no layout tables, <font>, align or nowrap; the list filters,
+             forms and lists work on a phone; labels point at their fields
+           - "new item" uses the title block's button; Export is a Bootstrap button
+           - names that weren't escaped are: the assignee on a ticket, watcher and user lists
+           - Watched Tickets shows each ticket's assignee (it showed the watcher) and only the
+             tickets the user may still see
+           - the Help Desk list report includes tickets whose requestor or assignee isn't a
+             user, and its period buttons work (its form was nested in another form)
+           - the hours report's project filter uses the ticket's project (it named a column
+             that doesn't exist)
+           - no PHP warnings on a project's Help Desk tab or in a notice for a ticket with no status

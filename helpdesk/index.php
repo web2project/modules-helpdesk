@@ -20,10 +20,7 @@ $tab = $AppUI->getState( 'HelpDeskIdxTab' ) !== NULL ? $AppUI->getState( 'HelpDe
 $titleBlock = new w2p_Theme_TitleBlock( 'Help Desk', 'helpdesk.png', $m, 'ID_HELP_HELPDESK_IDX' );
 
 if (hditemCreate()) {
-  $titleBlock->addCell(
-    '<input type="submit" class="button" value="'.$AppUI->_('new item').'" />', '',
-    '<form action="?m=helpdesk&a=addedit" method="post">', '</form>'
-  );
+  $titleBlock->addButton('new item', '?m=helpdesk&a=addedit');
 }
 
 $titleBlock->addCrumb( "?m=helpdesk", 'home' );
@@ -71,20 +68,11 @@ $q->addWhere('item_status = 2 AND status_code = 11 ');
 $q->addWhere($item_perms . ' AND (TO_DAYS(UTC_TIMESTAMP()) - TO_DAYS(status_date) = 0)');
 $numclosed = $q->loadResult();
 
-?>
-<table cellspacing="0" cellpadding="2" border="0" width="100%">
-<tr>
-    <td width="80%" valign="top">
-  <?php
-  // Tabbed information boxes
-  $tabBox = new CTabBox( '?m=helpdesk', W2P_BASE_DIR . '/modules/helpdesk/', $tab );
-  $tabBox->add( 'vw_idx_stats', $AppUI->_('Help Desk Items')." ($numtotal)" );
-  $tabBox->add( 'vw_idx_my', $AppUI->_('My Open')." ($nummine)" );
-  $tabBox->add( 'vw_idx_new', $AppUI->_('Opened Today')." ($numopened)" );
-  $tabBox->add( 'vw_idx_closed', $AppUI->_('Closed Today')." ($numclosed)" );
-  $tabBox->add( 'vw_idx_watched', "Watched Tickets" );
-  $tabBox->show();
-  ?>
-    </td>
-</tr>
-</table>
+// Tabbed information boxes
+$tabBox = new CTabBox( '?m=helpdesk', W2P_BASE_DIR . '/modules/helpdesk/', $tab );
+$tabBox->add( 'vw_idx_stats', $AppUI->_('Help Desk Items')." ($numtotal)" );
+$tabBox->add( 'vw_idx_my', $AppUI->_('My Open')." ($nummine)" );
+$tabBox->add( 'vw_idx_new', $AppUI->_('Opened Today')." ($numopened)" );
+$tabBox->add( 'vw_idx_closed', $AppUI->_('Closed Today')." ($numclosed)" );
+$tabBox->add( 'vw_idx_watched', $AppUI->_('Watched Tickets') );
+$tabBox->show();

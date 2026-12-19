@@ -47,7 +47,7 @@ foreach ($rows as $row) {
 }
 
 ?>
-<script language="javascript">
+<script>
 function setDate( frm_name, f_date ) {
 	fld_date = eval( 'document.' + frm_name + '.' + f_date );
 	fld_real_date = eval( 'document.' + frm_name + '.' + 'log_' + f_date );
@@ -67,86 +67,8 @@ function setDate( frm_name, f_date ) {
 }
 </script>
 
-<form name="editFrm" action="" method="GET">
-<input type="hidden" name="m" value="helpdesk" />
-<input type="hidden" name="a" value="reports" />
-<input type="hidden" name="company_id" value="<?php echo $company_id; ?>" />
-<input type="hidden" name="project_id" value="<?php echo $project_id; ?>" />
-<input type="hidden" name="report_type" value="<?php echo $report_type; ?>" />
-
-<?php
-echo $AppUI->getTheme()->styleRenderBoxTop();
-?>
-<table cellspacing="0" cellpadding="4" border="0" width="100%" class="std">
-
-<tr>
-	<td align="right" nowrap="nowrap"><?php echo $AppUI->_('For period'); ?>:</td>
-	<td nowrap="nowrap">
-		<input type="hidden" name="log_start_date" id="log_start_date" value="<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
-		<input type="text" name="start_date" id="start_date" onchange="setDate('editFrm', 'start_date');" value="<?php echo $start_date ? $start_date->format($df) : ''; ?>" class="text" />
-		<a href="javascript: void(0);" onclick="return showCalendar('start_date', '<?php echo $df ?>', 'editFrm', null, true)">
-			<img src="<?php echo w2PfindImage('calendar.gif'); ?>" width="24" height="12" alt="<?php echo $AppUI->_('Calendar'); ?>" border="0" />
-		</a>
-	</td>
-	<td align="right" nowrap="nowrap"><?php echo $AppUI->_('to'); ?></td>
-
-	<td nowrap="nowrap">
-		<input type="hidden" name="log_end_date" id="log_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
-		<input type="text" name="end_date" id="end_date" onchange="setDate('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
-		<a href="javascript: void(0);" onclick="return showCalendar('end_date', '<?php echo $df ?>', 'editFrm', null, true)">
-			<img src="<?php echo w2PfindImage('calendar.gif'); ?>" width="24" height="12" alt="<?php echo $AppUI->_('Calendar'); ?>" border="0" />
-		</a>
-	</td>
-
-	<td nowrap="nowrap">
-		<?php echo $AppUI->_('User'); ?>:
-        <select name="log_userfilter" class="text" style="width: 200px">
-
-	<?php
-  if ($log_userfilter == 0)
-	  echo '<option value="0" selected="selected">' . $AppUI->_('All users');
-  else
-	  echo '<option value="0">All users';
-    if (($log_userfilter_users = w2PgetUsersList())) {
-    	foreach ($log_userfilter_users as $row) {
-		    $selected = '';
-    		if ($log_userfilter == $row['user_id']) {
-		  	$selected = ' selected="selected"';
-  		}
-	  	echo '<option value="' . $row['user_id'] . '"' . $selected . '>' . $row['contact_first_name'] . ' ' . $row['contact_last_name'];
-  	}
-  }
-
-	?>
-
-		</select>
-	</td>
-
-	<td nowrap="nowrap">
-		<input type="checkbox" name="log_all" <?php if ($log_all)
-	echo "checked" ?> />
-		<?php echo $AppUI->_('Log All'); ?>
-	</td>
-
-	<td nowrap="nowrap">
-		<input type="checkbox" name="log_ignore" />
-		<?php echo $AppUI->_('Ignore 0 hours'); ?>
-	</td>
-
-	<td align="right" width="50%" nowrap="nowrap">
-		<input class="button" type="submit" name="do_report" value="<?php echo $AppUI->_('submit'); ?>" />
-	</td>
-</tr>
-
-</table>
-</form>
-
 <?php
 if ($do_report) {
-
-	echo $AppUI->getTheme()->styleRenderBoxBottom();
-	echo '<br />';
-	echo $AppUI->getTheme()->styleRenderBoxTop();
 
   $q = new w2p_Database_Query;
   $q->addTable('task_log','t');
@@ -179,73 +101,16 @@ if ($do_report) {
  	}
 
 	$proj = new CProject;
-	$allowedProjects = $proj->getAllowedSQL($AppUI->user_id, 'task_project');
+	$allowedProjects = $proj->getAllowedSQL($AppUI->user_id, 'item_project_id');
 	if (count($allowedProjects)) {
 		$q->addWhere(implode(' AND ', $allowedProjects));
 	}
 
   $q->addOrder('task_log_date');
   $logs = $q->loadList();
-?>
-	<table cellspacing="1" cellpadding="4" border="0" class="tbl">
-	<tr>
-		<th><?php echo $AppUI->_('Date');?></th>
-		<th><?php echo $AppUI->_('Created by');?></th>
-		<th><?php echo $AppUI->_('Item');?></th>
-		<th><?php echo $AppUI->_('Summary');?></th>
-		<th><?php echo $AppUI->_('Description');?></th>
-		<th><?php echo $AppUI->_('Cost Code');?></th>
-		<th><?php echo $AppUI->_('Hours');?></th>
-		<th><?php echo $AppUI->_('Cost');?></th>
-		<th><?php echo $AppUI->_('Amount');?></th>
-	</tr>
-<?php
-	$hours = 0.00;
-	$tamount = 0.00;
-
-        foreach ($logs as $log) {
-		$date = new w2p_Utilities_Date( $log['task_log_date'] );
-		$hours += $log['task_log_hours'];
-		$tamount += $log['amount'];
-
-?>
-	<tr>
-		<td><?php echo $date->format( $df );?></td>
-		<td><?php echo hd_e($log['creator']);?></td>
-		<td align="center"><a href="index.php?m=helpdesk&a=view&item_id=<?php echo $log['item_id'];?>"><?php echo $log['item_id'];?></a></td>
-		<td>
-			<a href="index.php?m=helpdesk&a=view&tab=1&item_id=<?php echo $log['task_log_help_desk_id'];?>&task_log_id=<?php echo $log['task_log_id'];?>"><?php echo hd_e($log['task_log_name']);?></a>
-		</td>
-		<td><?php
-// dylan_cuthbert: auto-transation system in-progress, leave these lines for time-being
-            $transbrk = "\n[translation]\n";
-			$descrip = str_replace( "\n", "<br />", hd_e($log['task_log_description']) );
-			$tranpos = strpos( $descrip, str_replace( "\n", "<br />", $transbrk ) );
-			if ( $tranpos === false) echo $descrip;
-			else
-			{
-				$descrip = substr( $descrip, 0, $tranpos );
-				$tranpos = strpos( $log['task_log_description'], $transbrk );
-				$transla = substr( $log['task_log_description'], $tranpos + strlen( $transbrk ) );
-				$transla = hd_e(trim($transla));
-				echo $descrip."<div style='font-weight: bold; text-align: right'><a title='$transla' class='hilite'>[".$AppUI->_("translation")."]</a></div>";
-			}
-// dylan_cuthbert; auto-translation end
-			?></td>
-		<td><?php echo isset($task_log_costcodes[$log['task_log_costcode']]) ? hd_e($task_log_costcodes[$log['task_log_costcode']]) : ''; ?></td>
-		<td align="right"><?php printf( "%.2f", $log['task_log_hours'] );?></td>
-		<td align="right"><?php printf( "%.2f", $log['billingcode_value'] );?></td>
-		<td align="right"><?php printf( "%.2f", $log['amount'] );?></td>
-	</tr>
-<?php
-	}
-?>
-	<tr>
-		<td align="right" colspan="6"><?php echo $AppUI->_('Report Totals');?>:</td>
-		<td align="right"><?php printf( "%.2f", $hours );?></td>
-		<td>&nbsp;</td>
-		<td align="right"><?php printf( "%.2f", $tamount );?></td>
-	</tr>
-	</table>
-<?php
 }
+$userFilterList = array(0 => $AppUI->_('All users'));
+foreach ((array) w2PgetUsersList() as $row) {
+	$userFilterList[$row['user_id']] = $row['contact_first_name'] . ' ' . $row['contact_last_name'];
+}
+include hd_template('report_tasklogs');

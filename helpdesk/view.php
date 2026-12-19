@@ -78,10 +78,7 @@ if (!$hditem) {
 
     $titleBlock = new w2p_Theme_TitleBlock( 'Viewing Help Desk Item', 'helpdesk.png', $m, 'ID_HELP_HELPDESK_IDX' );
     if (hditemCreate()) {
-        $titleBlock->addCell(
-            '<input type="submit" class="button" value="'.$AppUI->_('new item').'" />', '',
-            '<form action="?m=helpdesk&a=addedit" method="post">', '</form>'
-        );
+        $titleBlock->addButton('new item', '?m=helpdesk&a=addedit');
     }
 
     $titleBlock->addCrumb( "?m=helpdesk", 'home');
@@ -96,200 +93,37 @@ if (!$hditem) {
             $titleBlock->addCrumbDelete('delete this item', 1);
         }
         $titleBlock->addCrumb( "?m=helpdesk&a=addedit&item_id=$item_id", 'edit this item' );
+        // A POST with the item, so not addButton(), which posts nothing.
         $titleBlock->addCell(
-            '<input type="submit" class="button" value="' . $AppUI->_('export this item to task') . '" />', '',
-            '<form action="?m=helpdesk&a=view&item_id=' . $item_id . '" method="post">'
+            '<form action="?m=helpdesk&amp;a=view&amp;item_id=' . $item_id . '" method="post" accept-charset="utf-8">'
             . '<input type="hidden" name="dosql" value="do_export" />'
-            . '<input type="hidden" name="item_id" value="' . $item_id . '" />', '</form>'
+            . '<input type="hidden" name="item_id" value="' . $item_id . '" />'
+            . '<input type="submit" class="button btn btn-primary btn-sm" value="' . $AppUI->_('export this item to task') . '" />'
+            . '</form>'
         );
     }
 
     $titleBlock->show();
 ?>
-  <script language="JavaScript">
+  <script>
   function delIt()
   {
-    if (confirm( "<?php print $AppUI->_('doDelete').' '.$AppUI->_('Item').'?';?>" )) {
+    if (confirm( "<?php echo $AppUI->_('doDelete', UI_OUTPUT_JS) . ' ' . $AppUI->_('Item', UI_OUTPUT_JS) . '?'; ?>" )) {
       document.frmDelete.submit();
     }
   }
 
+  // Item History: show a comment in full or shortened
   function toggle_comment(id)
   {
-     var element = document.getElementById(id)
-     element.style.display = (element.style.display == '' || element.style.display == "none") ? "inline" : "none"
+    var element = document.getElementById(id);
+    element.style.display = (element.style.display == '' || element.style.display == 'none') ? 'inline' : 'none';
   }
   </script>
-
-  <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td valign="top">
-  <table border="0" cellpadding="4" cellspacing="0" width="100%" class="std">
-  <tr>
-    <td valign="top" width="50%" colspan="2">
-      <strong><?php echo $AppUI->_('Item Details')?>  </strong>
-       <?php if ($hditem["item_deadline"]!=NULL) {
-              $date3 = hd_user_date( $hditem['item_deadline'] );
-        echo "<a title='Deadline: ".$date3->format($format)."'>(";
-        echo get_due_time($hditem["item_deadline"]);
-        echo ")</a>";
-    }
-       ?>
-     </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <table cellspacing="1" cellpadding="2" width="100%">
-      <tr>
-        <!--KZHAO  8-3-2006-->
-    <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Item Created')?>:</td>
-    <td class="hilite" width="100%"><?php
-    if ($hditem["item_created"]!=NULL) {
-        $date1 = hd_user_date( $hditem['item_created'] );
-        echo $date1->format($format);
-        } else echo "N/A";
-
-       ?>
-        (<font color="#ff0000"><?php
-            if ($hditem["item_created"]!=NULL) {
-                echo get_time_ago($hditem["item_created"]);
-            } else echo "N/A";
-            ?>
-        </font>)
-    </td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Number')?>:</td>
-        <td class="hilite" width="100%"><?php echo $hditem["item_id"]?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Title')?>:</td>
-        <td class="hilite" width="100%"><?php echo hd_item_title($hditem['item_id'], $hditem['item_title']); ?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Requestor')?>:</td>
-        <td class="hilite" width="100%"><?php
-          print $hditem["item_requestor_email"] ?
-            "<a href=\"mailto:" . hd_e($hditem["item_requestor_email"]) . "\">" . hd_e($hditem['item_requestor']) . "</a>" :
-            hd_e($hditem['item_requestor']);?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Requestor Phone')?>:</td>
-        <td class="hilite" width="100%"><?php echo hd_e($hditem["item_requestor_phone"])?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Assigned To')?>:</td>
-        <td class="hilite" width="100%"><?php
-          print $assigned_email ?
-            "<a href=\"mailto:$assigned_email\">$assigned_to_name</a>" :
-            $assigned_to_name;?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Company')?>:</td>
-        <td class="hilite" width="100%"><?php echo hd_e($hditem["company_name"])?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Project')?>:</td>
-        <td class="hilite" width="100%" style="background-color: #<?php echo hd_e($hditem['project_color_identifier'])?>;"><a href="./index.php?m=projects&a=view&project_id=<?php echo $hditem["project_id"]?>"; style="color: <?php echo  bestColor( $hditem['project_color_identifier'] ) ?>;"><?php echo hd_e($hditem["project_name"])?></a></td>
-      </tr>
-    </table>
-    </td><td valign="top">
-    <table cellspacing="1" cellpadding="2" width="100%">
-
-      <tr>
-        <!--KZHAO  8-7-2006-->
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Item Updated')?>:</td>
-        <td class="hilite" width="100%">
-    <?php if ($hditem["item_updated"]!=NULL) {
-        $date2 = hd_user_date( $hditem['item_updated'] );
-        echo $date2->format($format);
-        } elseif ($hditem["item_modified"]!=NULL) {
-            $date2 = hd_user_date( $hditem['item_modified'] );
-            echo $date2->format($format);
-        } else echo "Unknown";
-
-       ?>
-        (<font color="#ff0000"><?php
-            if ($hditem["item_updated"]!=NULL) {
-                echo get_time_ago($hditem["item_updated"]);
-            } elseif ($hditem["item_modified"]!=NULL) {
-                echo get_time_ago($hditem["item_modified"]);
-            } else echo "N/A";
-            ?></font>)
-    </td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Call Type')?>:</td>
-        <td class="hilite" width="100%"><?php
-          print $AppUI->_($ict[$hditem["item_calltype"]])." ";
-          print w2PshowImage ('ct'.$hditem['item_calltype'].'.png', 15, 17, 'align=center','', $m );
-        ?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Call Source')?>:</td>
-        <td class="hilite" width="100%"><?php echo $AppUI->_(@$ics[$hditem["item_source"]])?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Status')?>:</td>
-        <td class="hilite" width="100%"><?php echo $AppUI->_(@$ist[$hditem["item_status"]])?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Priority')?>:</td>
-        <td class="hilite" width="100%"><?php echo $AppUI->_(@$ipr[$hditem["item_priority"]])?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Severity')?>:</td>
-        <td class="hilite" width="100%"><?php echo $AppUI->_(@$isv[$hditem["item_severity"]])?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Service')?>:</td>
-        <td class="hilite" width="100%"><?php echo $AppUI->_(@$ios[$hditem["item_service"]])?></td>
-      </tr>
-
-      <tr>
-        <td align="right" nowrap="nowrap"><?php echo $AppUI->_('Application')?>:</td>
-        <td class="hilite" width="100%"><?php echo $AppUI->_(isset($iap[$hditem["item_application"]]) ? $iap[$hditem["item_application"]] : '')?></td>
-      </tr>
-      </table>
-    </td>
-  </tr>
-  <tr>
-    <td valign="top" colspan="2">
-
-      <table cellspacing="0" cellpadding="2" border="0" width="100%">
-      <tr>
-        <td><strong><?php echo $AppUI->_('Summary')?></strong></td>
-        <td><strong><?php echo $AppUI->_('Watchers')?></strong></td>
-      <tr>
-        <td class="hilite" width="50%"><?php echo str_replace( chr(10), "<br />", linkLinks(hd_e($hditem["item_summary"])))?>&nbsp;</td>
-        <td class="hilite" width="50%"><?php
-        $delimiter = "";
-        foreach ($watchers as $watcher) {
-            echo "$delimiter <a href=\"mailto: " . hd_e($watcher['contact_email']) . "\">".hd_e($watcher['name'])."</a>";
-            $delimiter = ",";
-        }
-        ?>&nbsp;</td>
-      </tr>
-
-      </table>
-
-    </td>
-  </tr>
-  </table>
-  </td></tr>
-  <tr><td valign="top">
-  <?php
+<?php
+    include hd_template('view');
+?>
+<?php
   if (method_exists($titleBlock, 'showDeleteButton')) {
       $titleBlock->showDeleteButton();
   }
@@ -307,12 +141,11 @@ if (!$hditem) {
   $tabBox->add( w2PgetConfig('root_dir') . '/modules/helpdesk/vw_history', 'Item History' );
 
   $tabBox->show();
-}
 ?>
-</td></tr></table>
-
-<form name="frmDelete" action="./index.php?m=helpdesk&a=list" method="post">
-  <input type="hidden" name="dosql" value="do_item_aed">
+<form name="frmDelete" action="./index.php?m=helpdesk&amp;a=list" method="post" accept-charset="utf-8">
+  <input type="hidden" name="dosql" value="do_item_aed" />
   <input type="hidden" name="del" value="1" />
-  <input type="hidden" name="item_id" value="<?php echo $item_id?>" />
+  <input type="hidden" name="item_id" value="<?php echo $item_id; ?>" />
 </form>
+<?php
+}

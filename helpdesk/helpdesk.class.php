@@ -381,14 +381,14 @@ class CHelpDesk extends w2p_Core_BaseObject
             case NEW_ITEM_LOG:
                 if ($type==NEW_ITEM_LOG) {
                     $subject .= $this->_AppUI->_('Created');
-                    if (!isset($this->item_status) || ($ist[$this->item_status]=='Unassigned') ) {
+                    if (!isset($this->item_status) || (($ist[$this->item_status] ?? '')=='Unassigned') ) {
                         $email_list[] = $HELPDESK_CONFIG['notify_email_address'];
                     }
                 } else {
                     $subject .= $this->_AppUI->_('Updated');
                 }
-                $body .= $this->_AppUI->_('Call Type') . "  : " . $ict[$this->item_calltype]."\n";
-                $body .= $this->_AppUI->_('Status') . "  : " . $ist[$this->item_status]."\n";
+                $body .= $this->_AppUI->_('Call Type') . "  : " . ($ict[$this->item_calltype] ?? '')."\n";
+                $body .= $this->_AppUI->_('Status') . "  : " . ($ist[$this->item_status] ?? '')."\n";
                 $body .= $this->_AppUI->_('Summary') . "  : \n" . $this->item_summary."\n";
                 $body .= $this->_AppUI->_('Updates') . "  : \n" . $log_msg . "\n";
                 break;

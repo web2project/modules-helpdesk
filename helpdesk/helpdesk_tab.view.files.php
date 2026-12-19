@@ -35,29 +35,5 @@ foreach ($q->loadList() as $row) {
 
 $df = $AppUI->getPref('SHDATEFORMAT') . ' ' . $AppUI->getPref('TIMEFORMAT');
 
-if (canEdit('helpdesk')) {
-    echo '<a href="./index.php?m=helpdesk&a=addedit&item_id=' . $item_id . '">' . $AppUI->_('Attach a file') . '</a>';
-    echo w2PshowImage('stock_attach-16.png', 16, 16, '', '', $m);
-}
-?>
-<table class="tbl list">
-    <tr>
-        <th><?php echo $AppUI->_('File Name'); ?></th>
-        <th><?php echo $AppUI->_('Description'); ?></th>
-        <th><?php echo $AppUI->_('Owner'); ?></th>
-        <th><?php echo $AppUI->_('Size'); ?></th>
-        <th><?php echo $AppUI->_('Date'); ?></th>
-    </tr>
-<?php if (!count($files)) { ?>
-    <tr><td colspan="5"><?php echo $AppUI->_('No data available'); ?></td></tr>
-<?php } ?>
-<?php foreach ($files as $row) { ?>
-    <tr>
-        <td><a href="./fileviewer.php?file_id=<?php echo (int) $row['file_id']; ?>"><?php echo hd_e($row['file_name']); ?></a></td>
-        <td><?php echo hd_e($row['file_description']); ?></td>
-        <td><?php echo hd_e($row['owner_name']); ?></td>
-        <td align="right"><?php echo file_size((int) $row['file_size']); ?></td>
-        <td nowrap="nowrap"><?php echo $row['file_datetime'] ? $AppUI->formatTZAwareTime($row['file_datetime'], $df) : ''; ?></td>
-    </tr>
-<?php } ?>
-</table>
+$canAttach = canEdit('helpdesk');
+include hd_template('files');
