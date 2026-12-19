@@ -152,6 +152,14 @@ class CHelpDesk extends w2p_Core_BaseObject
         $this->item_modified  = $q->dbfnNowWithTZ();
         if (0 == (int) $this->item_id) {
             $this->item_created   = $q->dbfnNowWithTZ();
+            // A requestor from outside the host company gets these fields
+            // disabled, so they aren't posted. Use what the table stores
+            // (0: Unassigned, nobody), so the new-item notice can name them.
+            foreach (array('item_status', 'item_assigned_to') as $field) {
+                if (null === $this->$field || '' === $this->$field) {
+                    $this->$field = 0;
+                }
+            }
         }
 
         return (bool) parent::store($updateNulls);

@@ -30,3 +30,4 @@
 2026-12-19 - 5.0.1:
            - install adds the task_log and files columns on web2project 5.1 too; an Upgrade adds
              them to a 5.0 install that is missing them (Help Desk logs could not be saved)
+           - no PHP warning when a requestor from outside the host company creates a ticket
