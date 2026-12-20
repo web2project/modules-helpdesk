@@ -31,10 +31,10 @@
            - install adds the task_log and files columns on web2project 5.1 too; an Upgrade adds
              them to a 5.0 install that is missing them (Help Desk logs could not be saved)
            - no PHP warning when a requestor from outside the host company creates a ticket
-Unreleased - Bootstrap views (#39):
-           - every page's HTML is in templates in modules/helpdesk/templates/, found by
-             resolveTemplate('helpdesk/...') on web2project 5.1 (a theme can override one in
-             style/bootstrap/helpdesk/) and used directly on 5.0
+           - Bootstrap views (#39): every page's HTML is in templates in
+             modules/helpdesk/templates/, found by resolveTemplate('helpdesk/...') on
+             web2project 5.1 (a theme can override one in style/bootstrap/helpdesk/) and
+             used directly on 5.0
            - Bootstrap markup: no layout tables, <font>, align or nowrap; the list filters,
              forms and lists work on a phone; labels point at their fields
            - "new item" uses the title block's button; Export is a Bootstrap button
